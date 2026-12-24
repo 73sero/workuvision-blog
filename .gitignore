@@ -4,3 +4,6 @@ __pycache__/
 
 # Local Netlify folder
 .netlify
+
+# Ausgabeordner von tools/build.py (wird bei jedem Netlify-Build neu erzeugt)
+dist/

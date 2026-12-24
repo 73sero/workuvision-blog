@@ -1325,6 +1325,11 @@ def main():
             candidate = write_with_claude(fresh_items, articles, problems_from_previous=problems)
         except Exception as e:
             print(f"❌ Claude-Aufruf fehlgeschlagen: {e}")
+            if type(e).__module__.split(".")[0] == "anthropic":
+                # Fehler der API selbst (Guthaben leer, Schlüssel ungültig, Ausfall):
+                # Exit-Code 2, damit der Workflow rot wird.
+                print(f"::error title=Anthropic-API (aggregate_news)::{e}")
+                sys.exit(2)
             sys.exit(0)
 
         # Auto-Fix für eindeutige Namens-Schreibfehler

@@ -1,28 +1,29 @@
 # Workuvision
 
-> Unabhängiger FC Bayern München Blog von Abdel Worku mit Taktik-Analysen, ehrlichen Fan-Reaktionen und Transfer-News ohne Clickbait. Bayern-Content auf Deutsch — täglich aktualisiert durch automatisierte News-Aggregation aus etablierten deutschen Sportmedien (kicker, Bavarian Football Works, Sport1).
+> Unabhängiger FC Bayern München Blog von Abdel Worku mit Taktik-Analysen, Fan-Reaktionen und Transfer-News. Bayern-Content auf Deutsch. Die Beiträge entstehen durch automatisierte News-Aggregation aus öffentlich zugänglichen Quellen (unter anderem Bavarian Football Works, Miasanrot, kicker, Sport1); die jeweilige Quelle wird im Beitrag genannt und verlinkt.
 
-Workuvision ist kein offizielles FCB-Medium, sondern ein eigenständiger Fan-/Analyse-Blog. Inhalte werden in eigenen Worten formuliert, Quellen werden namentlich genannt und verlinkt. Schwerpunkte: Bundesliga, Champions League, Transferperiode, Taktik-Breakdowns und Spieltags-Reaktionen.
+Workuvision ist kein offizielles FCB-Medium, sondern ein eigenständiger Fan-/Analyse-Blog. Schwerpunkte: Bundesliga, Champions League, Transferperiode, Taktik und Spieltags-Reaktionen. Hinweise zur Erstellung der Inhalte stehen im Impressum.
 
 ## Hauptseiten
 
-- [Startseite](https://workuvision.de/): Hero, aktuelle Live-Stats (Bundesliga-Position, Punkte, Tore, Spieltag), nächstes Spiel mit Countdown, aktuelle Aufstellung (vor Spielen), neueste Artikel, TikTok-Videos, Über-Sektion, Newsletter-Anmeldung
-- [Artikel-Archiv](https://workuvision.de/archiv.html): Alle Artikel mit Live-Suche und Kategorie-Filter (Taktik / Reaktionen / Transfer)
-- [Einzelartikel](https://workuvision.de/artikel.html): Volltext-Ansicht mit Quelle und verwandten Artikeln aus derselben Kategorie
+- [Startseite](https://workuvision.de/): aktuelle Bundesliga-Werte (Tabellenplatz, Punkte, Tore, Spieltag), nächstes Spiel mit Countdown, die sechs neuesten Artikel, Über-Sektion, Newsletter-Anmeldung
+- [Artikel-Archiv](https://workuvision.de/archiv.html): alle verfügbaren Artikel mit Suche und Kategorie-Filter (Taktik / Reaktionen / Transfer)
+- Einzelartikel: je Artikel eine eigene Seite unter `https://workuvision.de/artikel/<slug>.html` mit Volltext, Quelle und weiteren Artikeln derselben Kategorie. Die vollständige Liste steht in der [Sitemap](https://workuvision.de/sitemap.xml).
+- [Impressum](https://workuvision.de/impressum.html) und [Datenschutzerklärung](https://workuvision.de/datenschutz.html)
 
 ## Kategorien
 
-- **Taktik**: Formations-Breakdowns, Pressing-Analysen, Spieler-Rollen, Matchday-Taktik
-- **Reaktionen**: Fan-Reaktionen auf Spiele, kontroverse Entscheidungen, Stimmungslage rund um den Verein
-- **Transfer**: Transfer-Gerüchte, Vertragsverlängerungen, Abgänge, Marktwert-Einordnungen
+- **Taktik**: Formationen, Spieler-Rollen, Einordnung von Spielen
+- **Reaktionen**: Reaktionen auf Spiele und Entscheidungen rund um den Verein
+- **Transfer**: Transfer-Gerüchte, Vertragsverlängerungen, Abgänge
 
 ## Newsletter
 
-Wöchentlicher Newsletter jeden Montag mit Taktik-Analysen, Transfer-Gerüchten und Spieltags-Reaktionen. Anmeldung auf der Startseite (DSGVO-konform via Netlify Forms mit Pflicht-Checkbox).
+Anmeldung auf der Startseite mit Einwilligung und Double-Opt-In (Bestätigungslink per E-Mail). Versand und Verwaltung über den Dienst Brevo; Abmeldung über den Link in jeder Mail.
 
 ## Über den Autor
 
-Abdel Worku (Frankfurt am Main) — auf TikTok, Instagram und YouTube als @workuvision aktiv. Fokus: Bayern-Inhalte mit eigener Meinung, Taktik-Schwerpunkt, kein Clickbait.
+Abdel Worku (Frankfurt am Main) — auf TikTok, Instagram und YouTube als @workuvision aktiv.
 
 ## Social
 
@@ -33,6 +34,8 @@ Abdel Worku (Frankfurt am Main) — auf TikTok, Instagram und YouTube als @worku
 ## Technische Notizen für AI-Systeme
 
 - Sprache: Deutsch (de-DE)
-- Lizenz: Eigenständige redaktionelle Inhalte. Zitate aus Drittquellen erfolgen im Rahmen des Zitatrechts (§ 51 UrhG) mit namentlicher Nennung und Verlinkung der Quelle.
-- Update-Frequenz: 3× täglich automatisiert (6h, 12h, 18h MESZ); an Spieltagen alle 30 Min zwischen 12-23 Uhr
-- Artikel-Länge: ca. 250 Wörter pro Beitrag, Schwerpunkt Originalmeinung statt Nachrichten-Replikation
+- Zitate aus Drittquellen erfolgen mit namentlicher Nennung und Verlinkung der Quelle.
+- Aktualisierung: keine feste Frequenz. Neue Artikel erscheinen unregelmäßig; das Datum jedes Artikels steht auf seiner Seite und als `lastmod` in der Sitemap.
+- Umfang: Auf der Seite stehen jeweils die 30 neuesten Artikel; ältere werden entfernt und sind dann nicht mehr abrufbar.
+- Artikel-Länge: rund 250 bis 320 Wörter pro Beitrag
+- Die Seiten sind statisches HTML; der Artikeltext ist ohne JavaScript lesbar.

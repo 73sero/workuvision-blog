@@ -8,13 +8,23 @@ body pre-rendered so crawlers (including AI engines that don't execute JS) see
 content immediately.
 
 Also regenerates:
-  - sitemap.xml (homepage + archive + every article)
+  - sitemap.xml (homepage + archive + every article); lastmod der festen Seiten
+    ändert sich nur, wenn sich die Datei wirklich geändert hat
+    (Prüfsummen in scripts/sitemap_state.json)
   - <noscript> fallback blocks in index.html / archiv.html (between sentinels)
-  - _redirects so legacy ?slug=X URLs 301 to the static pages
+  - _redirects: /artikel/<slug> (ohne Endung) → /artikel/<slug>.html, damit jede
+    Artikelseite genau eine Adresse hat. Die alte Form artikel.html?slug=…
+    leitet netlify.toml weiter (Regel mit query, erzwungen).
+  - img/articles/: Bilder, die kein Artikel mehr verwendet, werden gelöscht.
 
 Deterministic — same content.json produces the same output. Idempotent — safe to
 re-run on every workflow execution. Stale article files are pruned.
+
+WICHTIG (CSP): Die Seite läuft mit "style-src 'self'; script-src 'self'".
+Hier also keine style-Attribute, keine <style>-Blöcke und keine Inline-Skripte
+erzeugen (JSON-LD ist erlaubt). Stile gehören nach css/, Skripte nach js/.
 """
+import hashlib
 import html
 import json
 import re
@@ -29,6 +39,8 @@ SITEMAP = ROOT / "sitemap.xml"
 INDEX_HTML = ROOT / "index.html"
 ARCHIV_HTML = ROOT / "archiv.html"
 REDIRECTS = ROOT / "_redirects"
+ARTICLE_IMG_DIR = ROOT / "img" / "articles"
+SITEMAP_STATE = ROOT / "scripts" / "sitemap_state.json"
 
 SITE = "https://workuvision.de"
 
@@ -138,7 +150,7 @@ def build_article_page(article: dict, all_articles: list, template: str) -> str:
     if article.get("sourceUrl"):
         source_box = f"""
         <div class="source-box">
-          <strong style="color:var(--white);display:block;margin-bottom:.4rem">Quelle</strong>
+          <strong>Quelle</strong>
           <a href="{esc(article['sourceUrl'])}" target="_blank" rel="noopener nofollow">{esc(article.get('sourceName') or article['sourceUrl'])}</a>
         </div>"""
 
@@ -218,33 +230,48 @@ def build_article_page(article: dict, all_articles: list, template: str) -> str:
         flags=re.DOTALL,
     )
 
-    # 3. Fix relative asset paths (file is at /artikel/<slug>.html, two levels deep visually)
-    new_html = re.sub(
-        r'(src=|href=)"(fonts/|img/|favicon\.ico|content\.json|lineup-override\.json)',
-        r'\1"/\2',
-        new_html,
-    )
+    # 3. Die Vorlage lädt js/artikel.js nur, um alte ?slug=-Adressen weiterzuleiten.
+    #    Fertig gerenderte Seiten brauchen kein Skript.
+    new_html = re.sub(r'[ \t]*<script src="/js/artikel\.js"></script>\n', "", new_html)
 
-    # 4. Disable loadArticle() — content is already rendered, don't let JS overwrite it
-    new_html = new_html.replace(
-        "loadArticle();",
-        "/* loadArticle disabled — page is pre-rendered */",
-    )
-
-    # 5. Topbar links: artikel.html → keep as legacy, archiv.html and / use absolute paths
-    new_html = new_html.replace('href="archiv.html"', 'href="/archiv.html"')
-    new_html = new_html.replace('href="index.html"', 'href="/"')
+    # 4. Vorlagen-Kommentar nicht in jede Artikelseite kopieren
+    new_html = re.sub(r"[ \t]*<!-- Vorlage:.*?-->\n", "", new_html, count=1, flags=re.DOTALL)
 
     return new_html
 
 
+def static_lastmod(today: str) -> dict:
+    """lastmod der festen Seiten: nur neu setzen, wenn sich die Datei geändert hat.
+
+    Der Stand (Prüfsumme + Datum je Datei) liegt in scripts/sitemap_state.json und
+    wird vom Workflow mit committet. Vorher stand hier täglich das heutige Datum,
+    obwohl sich an Impressum und Datenschutz nichts geändert hatte.
+    """
+    try:
+        state = json.loads(SITEMAP_STATE.read_text(encoding="utf-8"))
+    except Exception:
+        state = {}
+    new_state = {}
+    for name in ("index.html", "archiv.html", "impressum.html", "datenschutz.html"):
+        path = ROOT / name
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16] if path.exists() else ""
+        old = state.get(name) or {}
+        lastmod = old.get("lastmod") if old.get("sha") == digest and old.get("lastmod") else today
+        new_state[name] = {"sha": digest, "lastmod": lastmod}
+    text = json.dumps(new_state, indent=2, sort_keys=True) + "\n"
+    if not SITEMAP_STATE.exists() or SITEMAP_STATE.read_text(encoding="utf-8") != text:
+        SITEMAP_STATE.write_text(text, encoding="utf-8")
+    return {name: entry["lastmod"] for name, entry in new_state.items()}
+
+
 def build_sitemap(articles: list) -> str:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    mod = static_lastmod(today)
     static = [
-        (f"{SITE}/", today, "1.0", "daily"),
-        (f"{SITE}/archiv.html", today, "0.8", "daily"),
-        (f"{SITE}/impressum.html", today, "0.2", "yearly"),
-        (f"{SITE}/datenschutz.html", today, "0.2", "yearly"),
+        (f"{SITE}/", mod["index.html"], "1.0", "daily"),
+        (f"{SITE}/archiv.html", mod["archiv.html"], "0.8", "daily"),
+        (f"{SITE}/impressum.html", mod["impressum.html"], "0.2", "yearly"),
+        (f"{SITE}/datenschutz.html", mod["datenschutz.html"], "0.2", "yearly"),
     ]
     article_entries = sorted(
         ((article_url(a["slug"]), a.get("date", today), "0.7", "weekly") for a in articles),
@@ -271,14 +298,14 @@ def update_noscript_block(html_path: Path, articles: list, max_n: int = 30) -> b
         return False
     ordered = sorted(articles, key=lambda a: a.get("date", ""), reverse=True)[:max_n]
     items = "\n        ".join(
-        f'<li style="margin-bottom:.6rem"><a href="/artikel/{esc(a["slug"])}.html" style="color:inherit"><strong style="color:var(--red)">{esc(a.get("badge",""))}</strong> · {esc(fmt_date(a["date"]))} — {esc(a["title"])}</a></li>'
+        f'<li><a href="/artikel/{esc(a["slug"])}.html"><strong>{esc(a.get("badge",""))}</strong> · {esc(fmt_date(a["date"]))} — {esc(a["title"])}</a></li>'
         for a in ordered
     )
     block = f"""{NOSCRIPT_BEGIN}
   <noscript>
-    <section style="padding:5rem 2rem;max-width:880px;margin:0 auto">
-      <h2 style="font-family:'Oswald',sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:1.5rem;font-size:1.4rem">Aktuelle Artikel</h2>
-      <ul style="list-style:none;padding:0;line-height:1.6">
+    <section class="ns">
+      <h2 class="ns-h">Aktuelle Artikel</h2>
+      <ul class="ns-l">
         {items}
       </ul>
     </section>
@@ -291,13 +318,40 @@ def update_noscript_block(html_path: Path, articles: list, max_n: int = 30) -> b
     return True
 
 
-def write_redirects() -> None:
+def write_redirects(articles: list) -> None:
+    """Jede Artikelseite soll genau eine Adresse haben: die mit .html (wie im Canonical).
+
+    Netlify liefert /artikel/<slug> ohne Endung ebenfalls aus; solche Aufrufe gehen
+    per 301 auf die .html-Form. Das Ausrufezeichen erzwingt die Regel, obwohl unter
+    dem Pfad Inhalt liegt. Eine Platzhalter-Regel (/artikel/:slug) geht nicht, weil
+    sie auch die .html-Adressen selbst träfe.
+    """
     lines = [
         "# Auto-generated by scripts/generate_seo_pages.py — do not edit by hand.",
-        "/artikel.html  slug=:slug  /artikel/:slug.html  301",
-        "",
+        "# Weitere Regeln (feste Seiten, artikel.html?slug=…) stehen in netlify.toml.",
     ]
+    for slug in sorted(a["slug"] for a in articles):
+        lines.append(f"/artikel/{slug}  /artikel/{slug}.html  301!")
+    lines.append("")
     REDIRECTS.write_text("\n".join(lines), encoding="utf-8")
+
+
+def prune_article_images(articles: list) -> int:
+    """Löscht Bilder unter img/articles/, die kein Artikel mehr als Thumbnail nutzt.
+
+    Der Bot behält nur die neuesten 30 Artikel; ohne diesen Schritt bleiben die
+    Bilder der entfernten Artikel für immer liegen (und würden ausgeliefert).
+    """
+    if not ARTICLE_IMG_DIR.is_dir():
+        return 0
+    used = {Path(a.get("thumbnail", "")).name for a in articles}
+    removed = 0
+    for f in sorted(ARTICLE_IMG_DIR.iterdir()):
+        if f.is_file() and f.name not in used and not f.name.startswith("."):
+            f.unlink()
+            removed += 1
+            print(f"  – pruned unused image {f.name}")
+    return removed
 
 
 def main() -> None:
@@ -323,16 +377,19 @@ def main() -> None:
         target.write_text(page, encoding="utf-8")
         written += 1
 
-    SITEMAP.write_text(build_sitemap(articles), encoding="utf-8")
-    write_redirects()
+    prune_article_images(articles)
+    write_redirects(articles)
 
+    # Erst die noscript-Blöcke, dann die Sitemap: deren lastmod hängt an den Dateien.
     noscript_updated = []
     for path in (INDEX_HTML, ARCHIV_HTML):
         if update_noscript_block(path, articles):
             noscript_updated.append(path.name)
 
+    SITEMAP.write_text(build_sitemap(articles), encoding="utf-8")
+
     print(f"✅ {written} article pages → {ARTIKEL_DIR}/")
-    print(f"✅ Sitemap with {len(articles) + 2} URLs → {SITEMAP.name}")
+    print(f"✅ Sitemap with {len(articles) + 4} URLs → {SITEMAP.name}")
     print(f"✅ Redirects → {REDIRECTS.name}")
     if noscript_updated:
         print(f"✅ Noscript block updated in: {', '.join(noscript_updated)}")

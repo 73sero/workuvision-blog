@@ -107,6 +107,42 @@ def save_content(data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
+def saison_startjahr(now=None):
+    """Startjahr der laufenden Saison (OpenLigaDB benennt Saisons danach).
+
+    Die Saison beginnt im Juli: ab Juli gilt das laufende Jahr, davor das Vorjahr.
+    Vorher stand hier fest 2025; damit lief der Bot nach dem Saisonwechsel ins Leere.
+    """
+    now = now or datetime.now(timezone.utc)
+    return now.year if now.month >= 7 else now.year - 1
+
+
+def wettbewerbe(saison=None):
+    """OpenLigaDB-Adressen der Wettbewerbe, in denen Bayern spielt."""
+    s = saison or saison_startjahr()
+    base = "https://api.openligadb.de/getmatchdata"
+    return [
+        (f"{base}/bl1/{s}", "Bundesliga"),
+        (f"{base}/ucl/{s}", "Champions League"),
+        (f"{base}/ucl{s}/{s}", "Champions League"),
+        (f"{base}/dfb/{s}", "DFB-Pokal"),
+    ]
+
+
+API_FEHLER = []
+
+
+def merke_api_fehler(e):
+    """Merkt sich Fehler der Anthropic-API (Guthaben leer, Schlüssel ungültig, Ausfall).
+
+    Der Lauf arbeitet weiter und speichert, endet dann aber mit Exit-Code 2,
+    damit der Workflow rot wird.
+    """
+    if type(e).__module__.split(".")[0] == "anthropic":
+        API_FEHLER.append(str(e))
+        print(f"::error title=Anthropic-API (match_reporter)::{e}")
+
+
 def fetch_json(url, timeout=15):
     import urllib.request
     try:
@@ -172,12 +208,7 @@ def get_match_phase():
     """
     # Mehrere Wettbewerbe parallel checken — Bundesliga, CL, DFB-Pokal —
     # damit auch CL-Halbfinale-Spiele Vorberichte/Spielberichte bekommen
-    competition_urls = [
-        ("https://api.openligadb.de/getmatchdata/bl1/2025",     "Bundesliga"),
-        ("https://api.openligadb.de/getmatchdata/ucl/2025", "Champions League"),
-        ("https://api.openligadb.de/getmatchdata/ucl2025/2025",   "Champions League"),
-        ("https://api.openligadb.de/getmatchdata/dfb/2025",   "DFB-Pokal"),
-    ]
+    competition_urls = wettbewerbe()
     all_data = []
     for url, comp in competition_urls:
         data = fetch_json(url) or []
@@ -737,6 +768,7 @@ def main():
                     lineup = extract_lineup_via_claude(candidates, match_info)
                 except Exception as e:
                     print(f"  ❌ Lineup-Extraktion fehlgeschlagen: {e}")
+                    merke_api_fehler(e)
                     lineup = None
             else:
                 print("  Keine Aufstellungs-Hinweise in RSS.")
@@ -772,6 +804,7 @@ def main():
                     print("  ✓ Vorbericht hinzugefügt.")
             except Exception as e:
                 print(f"  ❌ Vorbericht fehlgeschlagen: {e}")
+                merke_api_fehler(e)
 
         save_content(content)
 
@@ -800,6 +833,7 @@ def main():
                     print("  ✓ Spielbericht hinzugefügt.")
             except Exception as e:
                 print(f"  ❌ Spielbericht fehlgeschlagen: {e}")
+                merke_api_fehler(e)
 
         save_content(content)
 
@@ -807,6 +841,9 @@ def main():
     # — vereinfacht: behalten wir einfach alle, ist nur ein paar KB
 
     print("=== Match-Reporter fertig ===")
+    if API_FEHLER:
+        print("❌ Anthropic-API-Fehler in diesem Lauf — Exit-Code 2, damit der Workflow rot wird.")
+        sys.exit(2)
 
 
 if __name__ == "__main__":

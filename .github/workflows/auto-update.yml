@@ -8,6 +8,13 @@ on:
     - cron: '*/30 10-21 * * 0,2,3,6'
   workflow_dispatch:
 
+# Immer nur ein Lauf zur selben Zeit. Ein laufender Lauf wird NICHT abgebrochen;
+# ein weiterer wartet, bis er fertig ist (GitHub hält je Gruppe einen wartenden Lauf).
+# Ohne das konnten sich zwei Läufe beim Push in die Quere kommen.
+concurrency:
+  group: auto-update
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -39,11 +46,12 @@ jobs:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           YT_HANDLE: workuvision
 
-      - name: Update lineups (kicker.de scraper)
-        continue-on-error: true
-        run: python scripts/update_lineups.py
-
+      # Die beiden Artikel-Schritte dürfen scheitern, ohne dass der Rest ausfällt
+      # (continue-on-error). Scheitern sie an der Anthropic-API (Guthaben leer,
+      # Schlüssel ungültig), enden die Skripte mit Exit-Code 2; der letzte Schritt
+      # dieses Jobs macht den Lauf dann rot.
       - name: Match reporter (Pre/Post-Match Posts)
+        id: match
         continue-on-error: true
         if: env.ANTHROPIC_API_KEY != ''
         run: python scripts/match_reporter.py
@@ -51,6 +59,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
       - name: Aggregate news (Bayern RSS feeds)
+        id: news
         continue-on-error: true
         if: env.ANTHROPIC_API_KEY != ''
         run: python scripts/aggregate_news.py
@@ -72,10 +81,20 @@ jobs:
         run: |
           git config user.name "Workuvision Bot"
           git config user.email "bot@workuvision.de"
-          git add content.json img/articles/ lineup-override.json artikel/ sitemap.xml _redirects index.html archiv.html 2>/dev/null || true
+          # Nur Pfade nennen, die es sicher gibt: bei einem fehlenden Pfad staged
+          # "git add" gar nichts. -A nimmt auch gelöschte Artikel und Bilder mit.
+          git add -A -- content.json img/articles artikel sitemap.xml _redirects index.html archiv.html scripts/sitemap_state.json
           if git diff --staged --quiet; then
             echo "Keine Änderungen — nichts zu committen."
           else
             git commit -m "Auto-Update: $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push
+            # Zwischenzeitliche Commits (z. B. von Hand) erst holen, dann pushen.
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
+
+      - name: Artikel-Schritte geprüft (rot bei API-Fehler)
+        if: always() && (steps.match.outcome == 'failure' || steps.news.outcome == 'failure')
+        run: |
+          echo "::error::Ein Artikel-Schritt ist gescheitert (match_reporter: ${{ steps.match.outcome }}, aggregate_news: ${{ steps.news.outcome }}). Häufigste Ursache: Anthropic-Guthaben leer oder Schlüssel ungültig. Protokoll des Schritts ansehen."
+          exit 1

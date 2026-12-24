@@ -1,10 +1,140 @@
-# Netlify-Konfiguration für Workuvision.
-# Die Seite ist statisch (Publish-Verzeichnis = Repo-Root); zusätzlich
-# stellen wir eine Serverless-Funktion für die Newsletter-Anmeldung bereit.
+# =====================================================================
+#  Workuvision — Netlify-Konfiguration
+#  Statische Seite plus zwei Functions (Newsletter, Double-Opt-In).
+#  Einstieg für alles Weitere: HANDOFF.md (wird nicht ausgeliefert).
+# =====================================================================
 
 [build]
-  publish = "."
+  # Veröffentlicht wird NUR der Ordner dist/. tools/build.py kopiert eine
+  # Positivliste dorthin (Seiten, artikel/, img/, fonts/, css/, js/,
+  # content.json, robots.txt, sitemap.xml, llms.txt, Favicon, _redirects,
+  # admin/). README, HANDOFF, scripts/, tools/, .github/ und der Quelltext
+  # der Functions sind damit nicht mehr abrufbar.
+  command = "python3 tools/build.py"
+  publish = "dist"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
+
+# Netlify schriebe sonst beim Ausliefern alle internen Links von /seite.html
+# auf /seite um, während Canonical, og:url und sitemap.xml die .html-Form
+# nennen. Abgeschaltet, damit überall dieselbe Adresse steht.
+[build.processing.html]
+  pretty_urls = false
+
+# ---------------------------------------------------------------------
+#  Weiterleitungen: jede Seite hat genau eine Adresse (die im Canonical)
+# ---------------------------------------------------------------------
+#  Die Formen ohne Endung kennt Google aus der Zeit mit pretty_urls; sie
+#  liefern weiterhin Inhalt, deshalb erzwungen (force) auf die .html-Form.
+#  Die Regeln je Artikel (/artikel/<slug> → /artikel/<slug>.html) schreibt
+#  scripts/generate_seo_pages.py nach _redirects.
+[[redirects]]
+  from = "/archiv"
+  to = "/archiv.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/impressum"
+  to = "/impressum.html"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/datenschutz"
+  to = "/datenschutz.html"
+  status = 301
+  force = true
+
+# Alte Artikeladressen artikel.html?slug=<slug>. Die frühere Zeile in
+# _redirects griff nie: unter /artikel.html liegt eine Datei, und ohne
+# "force" gewinnt bei Netlify immer die Datei. Ziel ist bewusst die Form
+# ohne Endung (ein Platzhalter direkt vor ".html" ist nicht dokumentiert);
+# die Regel aus _redirects hängt im zweiten Schritt ".html" an.
+# Ohne slug-Parameter greift die Regel nicht, /artikel.html bleibt erreichbar.
+# Greift sie wider Erwarten nicht, leitet js/artikel.js im Browser weiter.
+[[redirects]]
+  from = "/artikel.html"
+  to = "/artikel/:slug"
+  status = 301
+  force = true
+  query = {slug = ":slug"}
+
+# ---------------------------------------------------------------------
+#  Sicherheits-Header
+# ---------------------------------------------------------------------
+#  HSTS steht bewusst NICHT hier: Netlify setzt Strict-Transport-Security
+#  für eigene Domains selbst.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), xr-spatial-tracking=()"
+
+#  Content-Security-Policy der öffentlichen Seiten. Ohne Ausnahmen: kein
+#  style-Attribut, kein <style>, kein Inline-Skript, kein Inline-Handler
+#  (JSON-LD erfasst die CSP nicht). Wer wieder eines einbaut, sieht es im
+#  Browser still blockiert; tools/pruefe.py meldet es vorher.
+#  Einziger fremder Host: api.openligadb.de (Tabelle/Spielplan, per fetch).
+#
+#  Die CSP steht absichtlich NICHT unter "/*": /admin/ braucht eine lockerere
+#  Regel, und zwei CSP-Header auf derselben Antwort gälten beide zugleich.
+#  Deshalb drei Regeln, die /admin/ nicht berühren. Die drei Werte müssen
+#  gleich bleiben (tools/pruefe.py vergleicht sie). 404.html trägt dieselbe
+#  Regel zusätzlich als <meta>, weil unbekannte Pfade von keiner der drei
+#  Regeln erfasst werden.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Content-Security-Policy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.openligadb.de; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Content-Security-Policy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.openligadb.de; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+[[headers]]
+  for = "/artikel/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Content-Security-Policy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.openligadb.de; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+
+#  Adminbereich (Decap CMS + Netlify Identity). Lockerer, weil Decap von
+#  unpkg.com geladen wird, eval und Inline-Stile braucht und das Identity-
+#  Widget von identity.netlify.com kommt. Gilt nur hier. NICHT im Browser
+#  geprüft: nach dem ersten Deploy einmal unter /admin/ anmelden und die
+#  Konsole ansehen; fehlt ein Host, hier ergänzen.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'unsafe-eval' https://identity.netlify.com https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' blob: https://identity.netlify.com https://unpkg.com https://api.netlify.com https://api.github.com https://www.githubstatus.com; frame-src 'self' blob: https://identity.netlify.com; worker-src 'self' blob:; media-src 'self' blob:"
+
+# ---------------------------------------------------------------------
+#  Caching
+# ---------------------------------------------------------------------
+#  Schriften ändern sich nie (Dateiname = Schnitt). Bilder dürfen eine
+#  Woche im Browser liegen. CSS/JS/HTML und content.json werden bei jedem
+#  Aufruf revalidiert (Netlify-Standard), weil die Dateinamen fest sind.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
