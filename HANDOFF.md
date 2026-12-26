@@ -33,6 +33,7 @@ python3 tools/serve.py     # http://127.0.0.1:8760 mit Headern und Weiterleitung
   `python3 scripts/generate_seo_pages.py` laufen lassen, dann bauen und prüfen. `content.json` nie von Hand ändern.
 - Am besten zuerst als Pull Request: Netlify baut dann eine Vorschau, auf der sich Weiterleitungen, CSP und `/admin/` prüfen
   lassen, ohne dass `main` berührt wird.
+- Nur den Zweig pushen (`git push origin <zweig>`), keine Marken.
 - CSP-Regel: keine `style`-Attribute, keine `<style>`-Blöcke, keine Inline-Skripte, keine `onclick`-Handler, nichts von
   fremden Hosts (Ausnahmen: OpenLigaDB und, nur nach Zustimmung, Google Analytics). Gilt auch für alles, was `scripts/generate_seo_pages.py` erzeugt. `el.style.x = …` im JS ist erlaubt.
 
