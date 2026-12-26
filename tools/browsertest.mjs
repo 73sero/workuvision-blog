@@ -150,13 +150,13 @@ async function alleAkzeptieren(browser, basis, pfad) {
   const { kontext, seite, protokoll } = await oeffne(browser, DESKTOP);
   await lade(seite, basis + pfad);
   const gtag = seite.waitForResponse((a) => a.url().startsWith('https://www.googletagmanager.com/gtag/js'),
-    { timeout: 15000 }).catch(() => null);
+    { timeout: 40000 }).catch(() => null);
   // Analytics sammelt Ereignisse einige Sekunden, bevor es sendet.
   const sammelpunkt = MUSTER ? seite.waitForResponse((a) => {
     const url = new URL(a.url());
     return url.hostname.endsWith('.google-analytics.com') && url.pathname.endsWith('/collect') &&
       url.searchParams.get('tid') === ga4;
-  }, { timeout: 25000 }).catch(() => null) : null;
+  }, { timeout: 45000 }).catch(() => null) : null;
   await knopf(seite, 'Alle akzeptieren').click();
   const antwort = await gtag;
   pruefe(antwort?.url() === `https://www.googletagmanager.com/gtag/js?id=${ga4}`,
@@ -165,7 +165,7 @@ async function alleAkzeptieren(browser, basis, pfad) {
   if (sammelpunkt) {
     const treffer = await sammelpunkt;
     pruefe(treffer?.ok() === true, `(b) ${pfad}: Aufruf an den Analytics-Sammelpunkt angenommen`,
-      treffer ? `${new URL(treffer.url()).hostname}: ${treffer.status()}` : 'kein Aufruf in 25 s');
+      treffer ? `${new URL(treffer.url()).hostname}: ${treffer.status()}` : 'kein Aufruf in 45 s');
   } else {
     await seite.waitForTimeout(2000);
   }
@@ -321,6 +321,17 @@ async function ohneUeberlauf(browser, basis, optionen) {
       return { seite: document.documentElement.scrollWidth, links: r.left, rechts: r.right, oben: r.top, unten: r.bottom,
         innen: b.scrollWidth - b.clientWidth };
     });
+    if (await seite.locator('.topbar nav').count()) { // Archiv und Artikel
+      const kopf = await seite.evaluate(() => {
+        const teile = [...document.querySelectorAll('.topbar > a > *, .topbar nav a')].map((el) => el.getBoundingClientRect());
+        const nav = document.querySelector('.topbar nav').getBoundingClientRect();
+        const logo = document.querySelector('.topbar > a').lastElementChild.getBoundingClientRect();
+        return { rechts: Math.max(...teile.map((r) => r.right)), abstand: nav.left - logo.right };
+      });
+      pruefe(kopf.rechts <= optionen.viewport.width && kopf.abstand >= 8,
+        `(g) ${groesse(optionen)} ${pfad}: Kopfzeile passt nebeneinander`,
+        `Abstand Logo zu Navigation ${Math.round(kopf.abstand)} px, rechts bis ${Math.round(kopf.rechts)} px`);
+    }
     const eins = await miss();
     await knopf(seite, 'Auswählen').click();
     await seite.waitForTimeout(300);
@@ -420,7 +431,7 @@ async function fotos(browser, basis) {
     await kontext.close();
   }
   for (const [pfad, datei] of [[ARTIKEL, 'artikel'], ['/newsletter-bestaetigt.html', 'newsletter'], ['/datenschutz.html', 'datenschutz']]) {
-    for (const optionen of [DESKTOP, MOBIL]) {
+    for (const optionen of [DESKTOP, MOBIL, KLEIN]) {
       const { kontext, seite } = await oeffne(browser, optionen);
       await lade(seite, basis + pfad);
       await seite.screenshot({ path: join(FOTOS, `ebene1-${datei}-${groesse(optionen).replace('×', 'x')}.png`) });

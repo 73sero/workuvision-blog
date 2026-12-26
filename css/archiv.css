@@ -78,6 +78,10 @@ main{max-width:var(--mw);margin:0 auto;padding:7rem 2rem 5rem}
 .ns-l a{color:inherit}
 .ns-l strong{color:var(--red)}
 
+/* Handy: Logo und Navigation passen nebeneinander, bei 320 px war „TikTok“ abgeschnitten */
+@media(max-width:480px){.topbar{padding:.8rem 1rem}.topbar a.brand{font-size:1rem;letter-spacing:2px;gap:.5rem}.topbar nav{gap:.7rem}.topbar nav a{letter-spacing:1px}}
+@media(max-width:360px){.topbar a.brand{letter-spacing:1px}.topbar nav{gap:.6rem}}
+
 /* Einwilligungs-Banner (einwilligung.css): Farben und Formen dieser Seite. In allen Stildateien gleich halten. */
 .ew,.ew-sprung{--ew-flaeche:var(--navy);--ew-text:var(--white);--ew-text-leise:var(--gray);--ew-rand:rgba(255,255,255,.14);
   --ew-knopf:var(--red);--ew-knopf-text:#fff;--ew-fokus:var(--gold);--ew-radius:8px;

@@ -43,6 +43,8 @@ Stand 26.12.2026: fertig gebaut, **nicht** gemergt, nicht gepusht, nicht veröff
 > **Erst mergen, wenn in `js/einwilligung.config.js` die echte Mess-ID steht.** Solange dort die Musterkennung steht,
 > bricht `tools/build.py` ab. Netlify baut bei jedem Push auf `main`, also auch nach jedem Lauf des Bots: Nach einem zu
 > frühen Merge scheitert jeder dieser Bauten, und die Live-Seite bleibt auf dem alten Stand stehen.
+> Der Workflow des Bots merkt davon nichts und committet weiter: Ein grüner Lauf bei GitHub heißt nicht, dass die Seite
+> aktualisiert wurde. Das zeigt nur Netlify (Deploys).
 
 Eingebaut:
 - Einwilligungs-Modul (`js/einwilligung.js`, `css/einwilligung.css`): Banner, Google Analytics 4 erst nach Zustimmung.
@@ -53,7 +55,8 @@ Eingebaut:
 - CSP: Google-Hosts in den drei Regeln der `netlify.toml` und in der Meta-CSP von `404.html`, immer alle vier zusammen
   ändern. Die Regel für `/admin/*` ist unverändert.
 - Datenschutzerklärung: neue Ziff. 8 (Einwilligungsverwaltung) und 9 (Google Analytics 4), folgende neu nummeriert.
-- `js/einladung.js` nimmt den Token aus der Adresse, bevor es nach `/admin/` weiterleitet, damit er nie zu Google gelangt.
+- `js/einladung.js` nimmt den Token aus der Adresse, bevor die Skripte des Moduls laufen, und leitet dann nach `/admin/`
+  weiter. Das ist Vorsorge, damit Google Analytics ihn nicht als Teil der Adresse erfasst; geprüft nur in Chromium.
 - `newsletter-bestaetigt.html` zählt als normaler Seitenaufruf, es gibt kein eigenes Ereignis.
 
 **Die Kopie des Moduls nie hier ändern.** Quelle ist `~/Developer/_gemeinsam/einwilligung`, verteilt wird mit
