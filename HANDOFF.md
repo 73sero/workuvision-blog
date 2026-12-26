@@ -1,4 +1,4 @@
-# Workuvision — Übergabe (Stand 21.12.2026)
+# Workuvision — Übergabe (Stand 26.12.2026)
 
 FC-Bayern-Fanblog von Abdel Worku, live unter https://workuvision.de. Fremdprojekt (Kunde), gebaut und betreut von Serdar.
 Diese Datei liegt im ÖFFENTLICHEN Repo: keine Zugangsdaten, keine privaten Adressen, keine internen Rechtsvermerke hineinschreiben.
@@ -15,14 +15,15 @@ Ausgeliefert wird sie nicht (siehe „Bauen").
 - Stile in `css/` (je Seitentyp eine Datei), Skripte in `js/`, Schriften lokal in `fonts/`.
 - Newsletter: `netlify/functions/subscribe.js` (Bestätigungsmail über Brevo) und `confirm.js` (Eintrag in die Liste).
 - Admin: `admin/` (Decap CMS, Netlify Identity, git-gateway).
-- Werkzeuge: `tools/build.py`, `tools/pruefe.py`, `tools/serve.py`, `tools/verwaiste_bilder.py`.
+- Werkzeuge: `tools/build.py`, `tools/pruefe.py`, `tools/serve.py`, `tools/serve_test.py`, `tools/browsertest.mjs`,
+  `tools/verwaiste_bilder.py`.
 
 ## Bauen, prüfen, veröffentlichen
 
 ```sh
 python3 tools/build.py     # Positivliste nach dist/ (nur dist/ wird veröffentlicht)
 python3 tools/pruefe.py    # muss mit „ALLES IN ORDNUNG" enden
-python3 tools/serve.py     # http://localhost:8760 mit Headern und Weiterleitungen aus netlify.toml
+python3 tools/serve.py     # http://127.0.0.1:8760 mit Headern und Weiterleitungen aus netlify.toml
 ```
 
 - Netlify baut selbst (`command = "python3 tools/build.py"`, `publish = "dist"`). Was nicht auf der Positivliste in
@@ -33,7 +34,49 @@ python3 tools/serve.py     # http://localhost:8760 mit Headern und Weiterleitung
 - Am besten zuerst als Pull Request: Netlify baut dann eine Vorschau, auf der sich Weiterleitungen, CSP und `/admin/` prüfen
   lassen, ohne dass `main` berührt wird.
 - CSP-Regel: keine `style`-Attribute, keine `<style>`-Blöcke, keine Inline-Skripte, keine `onclick`-Handler, nichts von
-  fremden Hosts. Gilt auch für alles, was `scripts/generate_seo_pages.py` erzeugt. `el.style.x = …` im JS ist erlaubt.
+  fremden Hosts (Ausnahmen: OpenLigaDB und, nur nach Zustimmung, Google Analytics). Gilt auch für alles, was `scripts/generate_seo_pages.py` erzeugt. `el.style.x = …` im JS ist erlaubt.
+
+## Statistik und Einwilligung (Zweig `statistik`)
+
+Stand 26.12.2026: fertig gebaut, **nicht** gemergt, nicht gepusht, nicht veröffentlicht. Baut auf `sofortkorrektur` auf.
+
+> **Erst mergen, wenn in `js/einwilligung.config.js` die echte Mess-ID steht.** Solange dort die Musterkennung steht,
+> bricht `tools/build.py` ab. Netlify baut bei jedem Push auf `main`, also auch nach jedem Lauf des Bots: Nach einem zu
+> frühen Merge scheitert jeder dieser Bauten, und die Live-Seite bleibt auf dem alten Stand stehen.
+
+Eingebaut:
+- Einwilligungs-Modul (`js/einwilligung.js`, `css/einwilligung.css`): Banner, Google Analytics 4 erst nach Zustimmung.
+  Nur die Kategorie „Statistik", keine Werbung. Einstellungen in `js/einwilligung.config.js`.
+- Einbindung und Fußzeilen-Link „Cookie-Einstellungen" auf allen öffentlichen Seiten, nicht unter `/admin/`. Die
+  Artikelseiten bekommen beides aus der Vorlage `artikel.html`; ein Lauf des Bots erhält den Einbau.
+- Farben des Banners: Block `.ew,.ew-sprung` am Ende jeder Stildatei in `css/`, überall gleich halten.
+- CSP: Google-Hosts in den drei Regeln der `netlify.toml` und in der Meta-CSP von `404.html`, immer alle vier zusammen
+  ändern. Die Regel für `/admin/*` ist unverändert.
+- Datenschutzerklärung: neue Ziff. 8 (Einwilligungsverwaltung) und 9 (Google Analytics 4), folgende neu nummeriert.
+- `js/einladung.js` nimmt den Token aus der Adresse, bevor es nach `/admin/` weiterleitet, damit er nie zu Google gelangt.
+- `newsletter-bestaetigt.html` zählt als normaler Seitenaufruf, es gibt kein eigenes Ereignis.
+
+**Die Kopie des Moduls nie hier ändern.** Quelle ist `~/Developer/_gemeinsam/einwilligung`, verteilt wird mit
+`python3 ~/Developer/_gemeinsam/einwilligung/verteile.py workuvision`. Einen Zähler `?v=` gibt es hier nicht, weil Stile
+und Skripte bei jedem Aufruf neu geprüft werden (`netlify.toml`, Caching).
+
+Prüfen, solange die Musterkennung eingetragen ist:
+
+```sh
+WORKUVISION_LOKAL=1 python3 tools/build.py   # Schalter nur für den eigenen Rechner, nie bei Netlify setzen
+python3 tools/pruefe.py                      # genau ein Fehler: Musterkennung
+python3 tools/serve_test.py                  # Selbsttest des lokalen Servers
+node tools/browsertest.mjs                   # Banner und CSP im Browser, Fotos in tools/mockup/einwilligung/
+```
+
+Der Browsertest braucht Playwright aus `~/Developer/_gemeinsam/einwilligung`. `tools/pruefe.py` prüft auch, ob ein
+frischer Lauf von `scripts/generate_seo_pages.py` und `tools/build.py` genau die vorhandenen Dateien ergibt.
+
+Vor dem Merge fehlen die echte Mess-ID und die Freigaben. Dafür gibt es eine Checkliste; sie liegt nicht in diesem
+öffentlichen Repo, sondern bei Serdar.
+
+Bekannte Grenzen: Auf sehr kleinen Handys (320 px breit) nimmt der Banner etwa die halbe Höhe ein, bis gewählt ist.
+Geprüft nur in Chromium.
 
 ## Sofortkorrektur vom 21.12.2026 (Zweig `sofortkorrektur`)
 

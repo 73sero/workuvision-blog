@@ -25,7 +25,7 @@ Statische Seite auf Netlify, dazu zwei Netlify Functions für die Newsletter-Anm
 | `admin/` | Decap CMS mit Netlify Identity |
 | `netlify/functions/` | `subscribe.js` (Bestätigungsmail), `confirm.js` (Eintrag in die Brevo-Liste) |
 | `scripts/` | Python-Skripte des Workflows |
-| `tools/` | `build.py` (Ausgabeordner), `serve.py` (lokaler Server mit den Headern), `pruefe.py` (Prüfungen), `verwaiste_bilder.py` |
+| `tools/` | `build.py` (Ausgabeordner), `serve.py` (lokaler Server mit den Headern) mit `serve_test.py`, `pruefe.py` (Prüfungen), `browsertest.mjs` (Einwilligungs-Banner im Browser), `verwaiste_bilder.py` |
 | `netlify.toml` | Build, Weiterleitungen, Sicherheits-Header, Caching |
 
 ## Bauen und prüfen
@@ -33,7 +33,7 @@ Statische Seite auf Netlify, dazu zwei Netlify Functions für die Newsletter-Anm
 ```sh
 python3 tools/build.py     # kopiert die Positivliste nach dist/ (nur das wird veröffentlicht)
 python3 tools/pruefe.py    # Stile/Skripte, JSON-LD, interne Links, Header
-python3 tools/serve.py     # http://localhost:8760 mit den Headern aus netlify.toml
+python3 tools/serve.py     # http://127.0.0.1:8760 mit den Headern aus netlify.toml
 ```
 
 Die Seite läuft mit einer strengen Content-Security-Policy: keine `style`-Attribute, keine
