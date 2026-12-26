@@ -1,4 +1,4 @@
-/* Kopie aus _gemeinsam/einwilligung@8ee7a78. Nicht hier ändern. */
+/* Kopie aus _gemeinsam/einwilligung@e2d7a5b. Nicht hier ändern. */
 /* Einwilligungs-Banner. Aussehen über die --ew-*-Variablen der Website, sonst Rückfallwerte.
    Schriftgrößen in rem folgen der Textvergrößerung; max() schützt vor Websites mit kleiner Wurzelgröße.
    Alle Regeln stehen unter .ew und beginnen mit `all`, damit Regeln der Website für button, a, input
@@ -266,11 +266,12 @@
   transform: translateX(18px);
 }
 
-/* Unsichtbarer Platz am Seitenende, seine Höhe setzt das Skript. */
+/* Leerer Platz am Seitenende, seine Höhe setzt das Skript. Die Farbe passt ihn an einen dunklen Fuß an. */
 body > div.ew-platz.ew-platz {
   all: initial;
   display: block;
   flex: none;
+  background: var(--ew-platz, transparent);
 }
 
 /* Nur für Vorlesehilfen. */

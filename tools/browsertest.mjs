@@ -133,6 +133,22 @@ async function vorDerWahl(browser, basis) {
   }
 }
 
+// Der Banner duzt wie die ganze Seite; die Texte kommen aus js/einwilligung.config.js.
+async function duForm(browser, basis) {
+  const { kontext, seite } = await oeffne(browser, DESKTOP);
+  await lade(seite, basis + '/');
+  const texte = () => seite.locator('.ew .ew-text').allTextContents();
+  const erste = await texte();
+  pruefe(erste.length === 1 && erste[0] === 'Wir setzen Google Analytics nur mit deiner Zustimmung ein. ' +
+    'Du kannst deine Wahl jederzeit unter „Cookie-Einstellungen“ ändern.', '(a) erste Ebene in Du-Form', erste.join(' | '));
+  await knopf(seite, 'Auswählen').click();
+  const zweite = await texte();
+  pruefe(zweite[0] === 'Speichert deine Wahl auf diesem Gerät.', '(a) zweite Ebene in Du-Form', zweite.join(' | '));
+  const alles = await seite.locator('.ew').innerText();
+  pruefe(!/\b(Sie|Ihre|Ihrer|Ihnen)\b/.test(erste.join(' ') + alles), '(a) keine Sie-Anrede im Banner');
+  await kontext.close();
+}
+
 // Gegenprobe: Ein absichtlich verbotener Abruf muss als CSP-Meldung auffallen (geht nicht hinaus).
 async function gegenprobe(browser, basis) {
   for (const pfad of ['/impressum.html', '/gibt/es/nicht']) {
@@ -242,6 +258,13 @@ async function schmal(browser, basis, pfad, optionen) {
   await amEnde(seite);
   const datei = pfad === '/' ? 'index' : pfad.startsWith('/artikel/') ? 'artikel' : pfad.slice(1, -5);
   await seite.screenshot({ path: join(FOTOS, `seitenende-${datei}-${groesse(optionen).replace('×', 'x')}.png`) });
+  const farben = await seite.evaluate(() => {
+    const farbe = (el) => getComputedStyle(el).backgroundColor;
+    let grund = document.querySelector('footer'); // ohne eigene Farbe scheint der Grund darunter durch
+    while (farbe(grund) === 'rgba(0, 0, 0, 0)' && grund.parentElement) grund = grund.parentElement;
+    return [farbe(document.querySelector('.ew-platz')), farbe(grund)];
+  });
+  pruefe(farben[0] === farben[1], `(d) ${g}: Platz am Seitenende in der Farbe der Fußzeile`, farben.join(' / '));
   for (const name of ['Impressum', 'Datenschutz', 'Cookie-Einstellungen']) {
     const link = seite.locator('footer').getByRole('link', { name, exact: true });
     // Die Fußzeile der Startseite ist höher als ein kleines Handy: zurückscrollen, bis der Link frei liegt.
@@ -462,6 +485,7 @@ try {
   });
   await fotos(browser, basis);
   await vorDerWahl(browser, basis);
+  await duForm(browser, basis);
   await gegenprobe(browser, basis);
   await alleAkzeptieren(browser, basis, '/');
   await alleAkzeptieren(browser, basis, '/gibt/es/nicht');

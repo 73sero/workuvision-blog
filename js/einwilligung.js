@@ -1,4 +1,4 @@
-/* Kopie aus _gemeinsam/einwilligung@8ee7a78. Nicht hier ändern. */
+/* Kopie aus _gemeinsam/einwilligung@e2d7a5b. Nicht hier ändern. */
 // Einwilligungs-Modul für statische Websites, ohne Abhängigkeiten.
 // Konfiguration: window.EINWILLIGUNG (siehe beispiel.config.js).
 // Reihenfolge: Die Konfiguration muss vor diesem Skript eingebunden sein, beide mit `defer`:
@@ -62,13 +62,26 @@
     return liste;
   }
 
+  // `/danke`, `/danke.html` und `/danke/` sind dieselbe Seite: Netlify kürzt Formularziele auf die Form ohne Endung.
+  function seitenPfad(pfad) {
+    return pfad.replace(/\/$/, '').replace(/\.html$/, '');
+  }
+
+  // Eintrag in `danke` für diese Seite oder null.
+  function dankeName(danke, pathname) {
+    var gesucht = seitenPfad(pathname);
+    var treffer = Object.keys(danke || {}).filter(function (pfad) { return seitenPfad(pfad) === gesucht; });
+    return treffer.length ? danke[treffer[0]] : null;
+  }
+
   window.Einwilligung = {
     _: {
       kategorien: kategorien,
       lese: lese,
       signale: signale,
       kennungen: kennungen,
-      cookieDomains: cookieDomains
+      cookieDomains: cookieDomains,
+      dankeName: dankeName
     }
   };
 
@@ -270,13 +283,13 @@
 
   // Danke-Seite einmal melden: nur nach Aufruf von einer eigenen Seite, nicht nach Neuladen oder Vor/Zurück.
   function meldeDanke() {
-    var wert = (config.danke || {})[location.pathname];
+    var wert = dankeName(config.danke, location.pathname);
     if (!wert || document.referrer.indexOf(location.origin + '/') !== 0) return;
     var navigation = performance.getEntriesByType('navigation')[0];
     if (navigation && (navigation.type === 'reload' || navigation.type === 'back_forward')) return;
     var liste = meldungen(wert + '_gesendet', wert === 'anfrage' ? 'anfrage' : '');
     if (!liste.length) return; // ohne Meldung auch kein Merker
-    var merker = 'ew-gemeldet:' + location.pathname;
+    var merker = 'ew-gemeldet:' + seitenPfad(location.pathname);
     try {
       if (sessionStorage.getItem(merker) !== null) return;
       sessionStorage.setItem(merker, '1');
@@ -294,6 +307,12 @@
     if (typeof inhalt === 'string') el.textContent = inhalt;
     else (inhalt || []).forEach(function (kind) { el.appendChild(kind); });
     return el;
+  }
+
+  // Fester Text des Banners oder sein Ersatz aus `texte`; anderes als nicht leere Zeichenketten zählt nicht.
+  function wortlaut(schluessel, standard) {
+    var eigener = (config.texte || {})[schluessel];
+    return typeof eigener === 'string' && eigener ? eigener : standard;
   }
 
   function knopf(text, beiKlick) {
@@ -357,7 +376,8 @@
     var ziel = hinweis;
     // Angesagt wird nur, was sich in einem schon vorhandenen Element ändert.
     setTimeout(function () {
-      ziel.textContent = FRAGE + ' Zur Auswahl ans Seitenende springen oder die Tab-Taste nutzen.';
+      ziel.textContent = wortlaut('hinweis', wortlaut('titel', FRAGE) +
+        ' Zur Auswahl ans Seitenende springen oder die Tab-Taste nutzen.');
     }, 500);
   }
 
@@ -418,9 +438,9 @@
     auswaehlen.classList.add('ew-auswaehlen');
 
     zeige('1', [
-      titel(FRAGE),
-      element('p', 'ew-text', 'Wir setzen ' + dienste.join(' und ') + ' nur mit Ihrer Zustimmung ein. ' +
-        'Sie können Ihre Wahl jederzeit unter „Cookie-Einstellungen“ ändern.'),
+      titel(wortlaut('titel', FRAGE)),
+      element('p', 'ew-text', wortlaut('text', 'Wir setzen ' + dienste.join(' und ') + ' nur mit Ihrer Zustimmung ein. ' +
+        'Sie können Ihre Wahl jederzeit unter „Cookie-Einstellungen“ ändern.')),
       linkzeile(),
       element('div', 'ew-knoepfe', [
         knopf('Nur notwendige', function () { entscheide(NICHTS); }),
@@ -448,18 +468,18 @@
     var zeilen = [element('div', 'ew-zeile', [
       element('div', 'ew-spalte', [
         element('p', 'ew-name', 'Notwendig'),
-        element('p', 'ew-text', 'Speichert Ihre Wahl auf diesem Gerät.')
+        element('p', 'ew-text', wortlaut('notwendig', 'Speichert Ihre Wahl auf diesem Gerät.'))
       ]),
       element('span', 'ew-fest', 'Immer aktiv')
     ])];
     if (angebot.indexOf('statistik') >= 0) {
       zeilen.push(schalterZeile('statistik', 'Statistik',
-        'Google Analytics: zählt Seitenaufrufe und Klicks. Anbieter Google Ireland Limited.'));
+        wortlaut('statistik', 'Google Analytics: zählt Seitenaufrufe und Klicks. Anbieter Google Ireland Limited.')));
     }
     if (angebot.indexOf('marketing') >= 0) {
       zeilen.push(schalterZeile('marketing', 'Marketing',
-        'Google Ads: misst, ob eine Anzeige zu einer Anfrage geführt hat, und erlaubt Anzeigen ' +
-        'für frühere Besucher. Anbieter Google Ireland Limited.'));
+        wortlaut('marketing', 'Google Ads: misst, ob eine Anzeige zu einer Anfrage geführt hat, und erlaubt Anzeigen ' +
+        'für frühere Besucher. Anbieter Google Ireland Limited.')));
     }
 
     function gewaehlt(kategorie) {

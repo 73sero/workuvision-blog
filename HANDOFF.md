@@ -51,6 +51,8 @@ Eingebaut:
   Nur die Kategorie „Statistik", keine Werbung. Einstellungen in `js/einwilligung.config.js`.
 - Einbindung und Fußzeilen-Link „Cookie-Einstellungen" auf allen öffentlichen Seiten, nicht unter `/admin/`. Die
   Artikelseiten bekommen beides aus der Vorlage `artikel.html`; ein Lauf des Bots erhält den Einbau.
+- Texte des Banners in Du-Form über `texte` in `js/einwilligung.config.js`.
+- `--ew-platz` in jeder Stildatei: Farbe des Platzes unter der Fußzeile bei offenem Banner (Startseite dunkler als der Rest).
 - Farben des Banners: Block `.ew,.ew-sprung` am Ende jeder Stildatei in `css/`, überall gleich halten.
 - CSP: Google-Hosts in den drei Regeln der `netlify.toml` und in der Meta-CSP von `404.html`, immer alle vier zusammen
   ändern. Die Regel für `/admin/*` ist unverändert.
