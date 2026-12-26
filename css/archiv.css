@@ -77,3 +77,8 @@ main{max-width:var(--mw);margin:0 auto;padding:7rem 2rem 5rem}
 .ns-l li{margin-bottom:.6rem}
 .ns-l a{color:inherit}
 .ns-l strong{color:var(--red)}
+
+/* Einwilligungs-Banner (einwilligung.css): Farben und Formen dieser Seite. In allen Stildateien gleich halten. */
+.ew,.ew-sprung{--ew-flaeche:var(--navy);--ew-text:var(--white);--ew-text-leise:var(--gray);--ew-rand:rgba(255,255,255,.14);
+  --ew-knopf:var(--red);--ew-knopf-text:#fff;--ew-fokus:var(--gold);--ew-radius:8px;
+  --ew-schatten:0 24px 60px rgba(0,0,0,.55);--ew-schrift:var(--fb)}

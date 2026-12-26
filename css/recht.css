@@ -5,7 +5,7 @@
 @font-face{font-family:'Outfit';src:url('/fonts/Outfit-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Outfit';src:url('/fonts/Outfit-600.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'JetBrains Mono';src:url('/fonts/JetBrainsMono-700.woff2') format('woff2');font-weight:700;font-display:swap}
-:root{--red:#DC052D;--dark:#060A10;--navy:#0B1622;--white:#F2F2F2;--gray:#9BAEC1;--gb:rgba(255,255,255,0.06);--fh:'Oswald',Impact,sans-serif;--fm:'JetBrains Mono','SF Mono',Consolas,monospace;--fb:'Outfit','Inter',system-ui,-apple-system,sans-serif;--mw:820px}
+:root{--red:#DC052D;--dark:#060A10;--navy:#0B1622;--white:#F2F2F2;--gray:#9BAEC1;--gold:#D4A843;--gb:rgba(255,255,255,0.06);--fh:'Oswald',Impact,sans-serif;--fm:'JetBrains Mono','SF Mono',Consolas,monospace;--fb:'Outfit','Inter',system-ui,-apple-system,sans-serif;--mw:820px}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{font-family:var(--fb);background:var(--dark);color:var(--white);line-height:1.7;-webkit-font-smoothing:antialiased}
@@ -36,3 +36,11 @@ footer{border-top:1px solid var(--gb);background:var(--navy)}
 /* 404-Seite */
 .nf-tag{margin-top:0;padding-top:0;border-top:none;color:var(--red);margin-bottom:1rem}
 main{min-height:60vh}
+
+/* Sprungziel „Cookie-Einstellungen“: Überschrift frei unter der klebenden Kopfzeile */
+#einwilligung{scroll-margin-top:6rem}
+
+/* Einwilligungs-Banner (einwilligung.css): Farben und Formen dieser Seite. In allen Stildateien gleich halten. */
+.ew,.ew-sprung{--ew-flaeche:var(--navy);--ew-text:var(--white);--ew-text-leise:var(--gray);--ew-rand:rgba(255,255,255,.14);
+  --ew-knopf:var(--red);--ew-knopf-text:#fff;--ew-fokus:var(--gold);--ew-radius:8px;
+  --ew-schatten:0 24px 60px rgba(0,0,0,.55);--ew-schrift:var(--fb)}

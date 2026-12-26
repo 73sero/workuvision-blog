@@ -76,3 +76,8 @@ h1{font-family:var(--fh);font-size:clamp(2rem,5vw,3.5rem);font-weight:700;letter
 .source-box strong{color:var(--white);display:block;margin-bottom:.4rem}
 .err p,.hint{color:var(--gray)}
 .err a{color:var(--red)}
+
+/* Einwilligungs-Banner (einwilligung.css): Farben und Formen dieser Seite. In allen Stildateien gleich halten. */
+.ew,.ew-sprung{--ew-flaeche:var(--navy);--ew-text:var(--white);--ew-text-leise:var(--gray);--ew-rand:rgba(255,255,255,.14);
+  --ew-knopf:var(--red);--ew-knopf-text:#fff;--ew-fokus:var(--gold);--ew-radius:8px;
+  --ew-schatten:0 24px 60px rgba(0,0,0,.55);--ew-schrift:var(--fb)}

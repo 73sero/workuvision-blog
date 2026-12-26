@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Unbekannte Pfade erfasst keine der CSP-Regeln in netlify.toml, deshalb hier als meta (gleicher Wert, ohne frame-ancestors). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; media-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; media-src 'none'">
   <meta name="description" content="Diese Seite gibt es bei Workuvision nicht (mehr).">
   <meta name="robots" content="noindex, follow">
   <title>Seite nicht gefunden | Workuvision</title>
@@ -14,6 +14,9 @@
   <link rel="preload" href="/fonts/Oswald-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/Outfit-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/recht.css">
+  <link rel="stylesheet" href="/css/einwilligung.css">
+  <script src="/js/einwilligung.config.js" defer></script>
+  <script src="/js/einwilligung.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -36,6 +39,7 @@
       <div class="ftr-links">
         <a href="/impressum.html">Impressum</a>
         <a href="/datenschutz.html">Datenschutz</a>
+        <a href="/datenschutz.html#einwilligung" data-einwilligung-oeffnen>Cookie-Einstellungen</a>
         <a href="mailto:workuvision@gmx.de">Kontakt</a>
       </div>
     </div>
