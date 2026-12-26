@@ -42,7 +42,7 @@ ORDNER = {
 }
 
 # Einwilligungs-Modul: liegt in css/ und js/ und wird mit den Ordnern kopiert, muss aber vollständig sein.
-MODUL = ["css/einwilligung.css", "js/einwilligung.config.js", "js/einwilligung.js"]
+MODUL = ["css/einwilligung.css", "js/einwilligung.config.js", "js/einwilligung.js", "js/einwilligung.seite.js"]
 MUSTERKENNUNG = "G-MUSTER0000"
 
 KOMMENTAR = re.compile(r"<!--(?!\[if).*?-->", re.DOTALL)

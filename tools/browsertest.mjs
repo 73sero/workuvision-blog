@@ -12,6 +12,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
+import { bannerkante, keinSprung } from './erster-bildschirm.mjs';
 
 const require = createRequire(join(homedir(), 'Developer/_gemeinsam/einwilligung/package.json'));
 const { chromium } = require('@playwright/test');
@@ -34,6 +35,12 @@ const fenster = {};
 runInNewContext(readFileSync(join(DIST, 'js', 'einwilligung.config.js'), 'utf8'), { window: fenster });
 const { ga4 } = fenster.EINWILLIGUNG;
 const MUSTER = ga4 === 'G-MUSTER0000';
+
+// (m) Diese Elemente darf die Bannerkante auf dem ersten Bildschirm keiner Seite durchschneiden.
+const SCHNITT = 'h1, h2, h3, h1 + p, input:not([type="hidden"]), textarea, select, button, .btn, .htag, .hsub, .sc2';
+const ALLE_SEITEN = ['/', '/archiv.html', ARTIKEL, '/newsletter-bestaetigt.html', '/404.html', '/impressum.html', '/datenschutz.html'];
+const ERSTER_BILDSCHIRM = { seiten: ALLE_SEITEN, wahl: SCHNITT, fotos: ['/', '/archiv.html'] };
+const SPRUNG = ['/', '/archiv.html']; // (n)
 
 let fehler = 0;
 function pruefe(ok, text, detail = '') {
@@ -483,6 +490,14 @@ try {
   browser = await chromium.launch({
     args: MUSTER ? [] : ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'],
   });
+  await bannerkante({ browser, basis, pruefe, ordner: FOTOS, ...ERSTER_BILDSCHIRM });
+  await keinSprung({ browser, basis, pruefe, seiten: SPRUNG });
+  if (process.env.NUR === 'bildschirm') { // nur (m) und (n)
+    await browser.close();
+    prozess.kill();
+    console.log(fehler ? `\n${fehler} FEHLER` : '\nAlles in Ordnung.');
+    process.exit(fehler ? 1 : 0);
+  }
   await fotos(browser, basis);
   await vorDerWahl(browser, basis);
   await duForm(browser, basis);

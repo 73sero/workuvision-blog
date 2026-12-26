@@ -50,6 +50,11 @@ Stand 26.12.2026: fertig gebaut, **nicht** gemergt, nicht gepusht, nicht veröff
 Eingebaut:
 - Einwilligungs-Modul (`js/einwilligung.js`, `css/einwilligung.css`): Banner, Google Analytics 4 erst nach Zustimmung.
   Nur die Kategorie „Statistik", keine Werbung. Einstellungen in `js/einwilligung.config.js`.
+- `js/einwilligung.seite.js` (gehört zur Website, keine Modulkopie): Bei offenem Banner schneidet dessen Oberkante am
+  Seitenanfang nichts durch (Kopftext rückt hoch, Rest bleibt bis zum Scrollen oder zur Wahl unsichtbar), und die Wahl
+  lässt den Inhalt nicht springen. Neue Knopf- oder Kopfklassen dort in `AUSWAHL` und in `SCHNITT` in
+  `tools/browsertest.mjs` ergänzen. Nur diese Prüfungen, alle Seiten in sieben Größen:
+  `NUR=bildschirm node tools/browsertest.mjs`.
 - Einbindung und Fußzeilen-Link „Cookie-Einstellungen" auf allen öffentlichen Seiten, nicht unter `/admin/`. Die
   Artikelseiten bekommen beides aus der Vorlage `artikel.html`; ein Lauf des Bots erhält den Einbau.
 - Texte des Banners in Du-Form über `texte` in `js/einwilligung.config.js`.

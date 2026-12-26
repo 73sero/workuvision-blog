@@ -47,7 +47,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 # Einbindung im Kopf jeder öffentlichen Seite, in dieser Reihenfolge. Ohne Zähler (?v=), wie alle Stile und
 # Skripte dieser Seite: netlify.toml lässt css/ und js/ bei jedem Aufruf neu prüfen.
-MODUL = [("link", "/css/einwilligung.css"), ("script", "/js/einwilligung.config.js"), ("script", "/js/einwilligung.js")]
+MODUL = [("link", "/css/einwilligung.css"), ("script", "/js/einwilligung.config.js"), ("script", "/js/einwilligung.js"),
+         ("script", "/js/einwilligung.seite.js")]
 MODUL_LINK = "/datenschutz.html#einwilligung"
 # Aussagen aus der Zeit ohne Statistik, die nicht mehr stimmen.
 VERALTET = ["verwendet derzeit keine Cookies", "keine Analyse- oder Tracking-Tools", "Es findet keine Verbindung zu Google-Servern statt"]
