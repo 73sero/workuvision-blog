@@ -129,8 +129,8 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;b
 .ns-l strong{color:var(--red)}
 
 /* Kleines Handy: Solange der Banner offen ist, rückt das Menü nach oben, damit er keinen Punkt verdeckt. */
-/* Tablet hochkant, Banner offen: Kopftext und Saisonkasten etwas dichter, so passen beide darüber (js/einwilligung.seite.js). */
-@media(min-width:600px) and (max-width:1024px) and (min-height:1000px){body:has(>.ew) .hero-c{gap:1.5rem}body:has(>.ew) .hero .sc2{padding-block:1.6rem}}
+/* Tablet hochkant, Banner offen: Kopftext und Saisonkasten etwas dichter und ohne Countdown, so passen beide darüber (js/einwilligung.seite.js). */
+@media(min-width:600px) and (max-width:1024px) and (min-height:1000px){body:has(>.ew) .hero-c{gap:1.5rem}body:has(>.ew) .hero .sc2{padding-block:1.6rem}body:has(>.ew) .hero .cdw{display:none!important}}
 @media(max-height:640px){body:has(>.ew) .mm{justify-content:flex-start;padding-top:5.5rem;gap:.8rem}body:has(>.ew) .mm a{font-size:1.6rem;line-height:1.4}}
 
 /* Einwilligungs-Banner (einwilligung.css): Farben und Formen dieser Seite. In allen Stildateien gleich halten. */
