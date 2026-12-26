@@ -7,20 +7,24 @@ Bildet Netlify nur so weit nach, wie es zum Prüfen nötig ist:
     (der ungünstige Fall; so fällt eine doppelte CSP hier sofort auf).
   - Weiterleitungen aus netlify.toml und dist/_redirects (genaue Pfade, query, force).
   - /seite findet seite.html, unbekannte Pfade liefern 404.html mit Status 404.
-Functions laufen hier NICHT (die Newsletter-Anmeldung antwortet lokal mit 404).
+  - Die CSP geht unverändert hinaus, nur ohne "upgrade-insecure-requests" (lokal kein https).
+Functions laufen hier NICHT (die Newsletter-Anmeldung scheitert lokal).
+Nur auf 127.0.0.1 erreichbar, liest nur in dist/. Selbsttest: python3 tools/serve_test.py
 
 Aufruf:  python3 tools/build.py && python3 tools/serve.py [--port 8760]
+Solange die Musterkennung eingetragen ist: WORKUVISION_LOKAL=1 python3 tools/build.py
 Nur Python-Standardbibliothek (tomllib ab Python 3.11).
 """
 import argparse
+import errno
 import mimetypes
+import posixpath
 import re
-import socket
 import sys
 import tomllib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -56,16 +60,37 @@ def passt(muster: str, pfad: str) -> bool:
     return re.fullmatch(regex, pfad) is not None
 
 
+def ohne_https_zwang(csp: str) -> str:
+    """Ohne https böge diese Anweisung in manchen Browsern (Safari) alle Unterabrufe auf https um."""
+    return csp.replace("; upgrade-insecure-requests", "")
+
+
 def finde_datei(pfad: str):
-    """Wie Netlify: /x → x, x.html, x/index.html."""
-    rel = unquote(pfad).lstrip("/")
-    ziel = (DIST / rel).resolve()
-    if DIST.resolve() not in ziel.parents and ziel != DIST.resolve():
+    """Wie Netlify: /x → x, x.html, x/index.html. Erwartet den Pfad aus normalisiere()."""
+    if "/." in pfad:  # versteckte Dateien
         return None
-    for kandidat in (ziel, ziel / "index.html", ziel.with_name(ziel.name + ".html") if rel and not rel.endswith("/") else None):
-        if kandidat and kandidat.is_file():
-            return kandidat
+    rel = pfad.lstrip("/")
+    kandidaten = [rel, posixpath.join(rel, "index.html")]
+    if rel and not rel.endswith("/"):
+        kandidaten.append(rel + ".html")
+    for kandidat in kandidaten:
+        datei = (DIST / kandidat).resolve()  # folgt Verknüpfungen, deshalb erst danach prüfen
+        if DIST.resolve() in datei.parents and datei.is_file():
+            return datei
     return None
+
+
+def normalisiere(ziel: str):
+    """Anfrageziel → (Pfad, Abfrageteil) oder None. Alles Weitere sieht nur den aufgelösten Pfad.
+
+    Nicht urlsplit: das läse "//name" als Rechnernamen.
+    """
+    roh, _, query = ziel.split("#", 1)[0].partition("?")
+    pfad = unquote(roh)
+    if not roh.startswith("/") or "\0" in pfad:
+        return None
+    glatt = "/" + posixpath.normpath(pfad).lstrip("/")
+    return glatt + ("/" if pfad.endswith("/") and glatt != "/" else ""), query
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -83,6 +108,8 @@ class Handler(BaseHTTPRequestHandler):
             if passt(muster, pfad):
                 for name, wert in eintraege.items():
                     wert = " ".join(str(wert).split())
+                    if name == "Content-Security-Policy":
+                        wert = ohne_https_zwang(wert)
                     werte[name] = f"{werte[name]}, {wert}" if name in werte else wert
         return werte
 
@@ -111,8 +138,10 @@ class Handler(BaseHTTPRequestHandler):
         self.antworte()
 
     def antworte(self, ohne_inhalt=False):
-        teile = urlsplit(self.path)
-        pfad, query = teile.path, parse_qs(teile.query)
+        teile = normalisiere(self.path)
+        if teile is None:
+            return self.send_error(400)
+        pfad, query = teile[0], parse_qs(teile[1])
         datei = finde_datei(pfad)
         ziel = self.weiterleitung(pfad, query, datei)
         if ziel:
@@ -141,24 +170,22 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(inhalt)
 
 
-def freier_port(start: int = 8760) -> int:
-    for port in range(start, start + 200):
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            try:
-                s.bind(("127.0.0.1", port))
-                return port
-            except OSError:
-                continue
-    raise RuntimeError("kein freier Port ab %d" % start)
+def starte(port=None, leise=False, start=8760):
+    """Bindet sofort und gibt (Server, Port) zurück. Ohne `port` der erste freie ab `start`.
 
-
-def starte(port=None, leise=False):
+    Kein vorheriges Ausprobieren: Zwischen Probe und Start könnte ein anderer Server den Port nehmen.
+    """
     if not DIST.is_dir():
         raise SystemExit("dist/ fehlt. Zuerst: python3 tools/build.py")
     Handler.header_regeln, Handler.weiterleitungen = lade_regeln()
     Handler.leise = leise
-    port = port or freier_port()
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler), port
+    for kandidat in [port] if port else range(start, start + 200):
+        try:
+            return ThreadingHTTPServer(("127.0.0.1", kandidat), Handler), kandidat
+        except OSError as e:
+            if e.errno != errno.EADDRINUSE:
+                raise
+    raise SystemExit(f"Port {port} ist belegt." if port else f"Kein freier Port ab {start}.")
 
 
 def main() -> int:
@@ -166,7 +193,7 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=None, help="Standard: erster freier Port ab 8760")
     args = ap.parse_args()
     server, port = starte(args.port)
-    print(f"dist/ unter http://localhost:{port}/  (Strg+C beendet)")
+    print(f"dist/ unter http://127.0.0.1:{port}/  (Strg+C beendet)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -7,3 +7,6 @@ __pycache__/
 
 # Ausgabeordner von tools/build.py (wird bei jedem Netlify-Build neu erzeugt)
 dist/
+
+# Bildschirmfotos aus tools/browsertest.mjs
+tools/mockup/

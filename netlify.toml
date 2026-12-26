@@ -10,6 +10,7 @@
   # content.json, robots.txt, sitemap.xml, llms.txt, Favicon, _redirects,
   # admin/). README, HANDOFF, scripts/, tools/, .github/ und der Quelltext
   # der Functions sind damit nicht mehr abrufbar.
+  # Der Bau bricht ab, solange js/einwilligung.config.js die Musterkennung enthält.
   command = "python3 tools/build.py"
   publish = "dist"
   functions = "netlify/functions"
@@ -77,7 +78,11 @@
 #  style-Attribut, kein <style>, kein Inline-Skript, kein Inline-Handler
 #  (JSON-LD erfasst die CSP nicht). Wer wieder eines einbaut, sieht es im
 #  Browser still blockiert; tools/pruefe.py meldet es vorher.
-#  Einziger fremder Host: api.openligadb.de (Tabelle/Spielplan, per fetch).
+#  Fremde Hosts: api.openligadb.de (Tabelle/Spielplan, per fetch) und für Google Analytics 4
+#  googletagmanager.com (script, img, connect), *.google-analytics.com (img, connect) und
+#  *.google.com (connect). Das ist Googles Liste „ohne Werbefunktionen"
+#  (developers.google.com/tag-platform/security/guides/csp, Stand 25.12.2026). Die CSP erlaubt
+#  diese Hosts nur; geladen wird ohne Zustimmung nichts (js/einwilligung.js).
 #
 #  Die CSP steht absichtlich NICHT unter "/*": /admin/ braucht eine lockerere
 #  Regel, und zwei CSP-Header auf derselben Antwort gälten beide zugleich.
@@ -89,17 +94,17 @@
   for = "/"
   [headers.values]
     Cross-Origin-Opener-Policy = "same-origin"
-    Content-Security-Policy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.openligadb.de; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://api.openligadb.de https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
 [[headers]]
   for = "/*.html"
   [headers.values]
     Cross-Origin-Opener-Policy = "same-origin"
-    Content-Security-Policy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.openligadb.de; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://api.openligadb.de https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
 [[headers]]
   for = "/artikel/*"
   [headers.values]
     Cross-Origin-Opener-Policy = "same-origin"
-    Content-Security-Policy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.openligadb.de; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://api.openligadb.de https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; media-src 'none'; manifest-src 'self'; upgrade-insecure-requests"
 
 #  Adminbereich (Decap CMS + Netlify Identity). Lockerer, weil Decap von
 #  unpkg.com geladen wird, eval und Inline-Stile braucht und das Identity-

@@ -5,8 +5,12 @@ Kopiert ausschließlich eine Positivliste. Alles, was hier nicht steht, wird
 nicht veröffentlicht: README, HANDOFF, scripts/, tools/, .github/, netlify/
 (Quelltext der Functions), posts/ usw. Nur Python-Standardbibliothek.
 
+Bricht ab, solange in js/einwilligung.config.js keine echte Mess-ID steht (siehe mess_id_fehler).
+
 Aufruf:  python3 tools/build.py
+         WORKUVISION_LOKAL=1 python3 tools/build.py   nur zum Prüfen auf dem eigenen Rechner
 """
+import os
 import re
 import shutil
 import sys
@@ -37,6 +41,10 @@ ORDNER = {
     "admin": {".html", ".yml"},
 }
 
+# Einwilligungs-Modul: liegt in css/ und js/ und wird mit den Ordnern kopiert, muss aber vollständig sein.
+MODUL = ["css/einwilligung.css", "js/einwilligung.config.js", "js/einwilligung.js"]
+MUSTERKENNUNG = "G-MUSTER0000"
+
 KOMMENTAR = re.compile(r"<!--(?!\[if).*?-->", re.DOTALL)
 
 
@@ -51,15 +59,44 @@ def kopiere_datei(quelle: Path, ziel: Path) -> None:
         shutil.copy2(quelle, ziel)
 
 
-def main() -> int:
-    if DIST.exists():
-        shutil.rmtree(DIST)
-    DIST.mkdir()
+def mess_id_fehler() -> str:
+    """Leer, wenn js/einwilligung.config.js eine echte Mess-ID nennt, sonst der Grund.
 
-    fehlend = [n for n in PFLICHT if not (ROOT / n).is_file()]
+    Netlify baut bei jedem Push auf main, auch bei denen des Bots, und veröffentlicht das Ergebnis
+    sofort. Eine Seite mit Musterkennung darf nicht ausgeliefert werden: Sie fragte Besucher nach
+    einer Einwilligung und schickte ihre Daten an eine Kennung, die uns nicht gehört. Bricht der Bau
+    ab, bleibt bei Netlify die letzte veröffentlichte Fassung stehen.
+    """
+    text = (ROOT / "js" / "einwilligung.config.js").read_text(encoding="utf-8")
+    treffer = re.search(r"^\s*ga4:\s*(['\"])(.*?)\1", text, re.MULTILINE)
+    kennung = treffer.group(2) if treffer else ""
+    if kennung == MUSTERKENNUNG:
+        return f"js/einwilligung.config.js enthält noch die Musterkennung {MUSTERKENNUNG}"
+    if not re.fullmatch(r"G-[A-Z0-9]{6,}", kennung):
+        return f"js/einwilligung.config.js: ga4 ist keine Mess-ID: {kennung!r}"
+    return ""
+
+
+def main() -> int:
+    fehlend = [n for n in PFLICHT + MODUL if not (ROOT / n).is_file()]
     if fehlend:
         print("FEHLER: Pflichtdateien fehlen: " + ", ".join(fehlend), file=sys.stderr)
         return 1
+
+    grund = mess_id_fehler()
+    if grund:
+        # Schalter nur für lokale Prüfungen (Server, Browsertest). Er ist in netlify.toml nicht gesetzt und
+        # gehört auch nicht in die Umgebungsvariablen bei Netlify; dort (NETLIFY=true) wirkt er ohnehin nicht.
+        if os.environ.get("WORKUVISION_LOKAL") != "1" or os.environ.get("NETLIFY"):
+            print(f"ABBRUCH: {grund}.\n"
+                  "Vor der Veröffentlichung die echte Mess-ID eintragen (HANDOFF.md, „Statistik und Einwilligung“).\n"
+                  "Nur zum Prüfen auf dem eigenen Rechner: WORKUVISION_LOKAL=1 python3 tools/build.py", file=sys.stderr)
+            return 1
+        print(f"NUR LOKAL, nicht veröffentlichen: {grund}.")
+
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir()
 
     anzahl = 0
     dateien = [ROOT / n for n in PFLICHT] + [ROOT / n for n in OPTIONAL if (ROOT / n).is_file()]
