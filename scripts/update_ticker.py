@@ -30,17 +30,34 @@ def shorten(title, limit=85):
     return title[:limit - 1].rstrip(" ,;:.-—") + "…"
 
 
+def saison_startjahr(now=None):
+    """Startjahr der laufenden Saison (OpenLigaDB benennt Saisons danach).
+
+    Die Saison beginnt im Juli: ab Juli gilt das laufende Jahr, davor das Vorjahr.
+    Vorher stand hier fest 2025; damit lief der Bot nach dem Saisonwechsel ins Leere.
+    """
+    now = now or datetime.now(timezone.utc)
+    return now.year if now.month >= 7 else now.year - 1
+
+
+def wettbewerbe(saison=None):
+    """OpenLigaDB-Adressen der Wettbewerbe, in denen Bayern spielt."""
+    s = saison or saison_startjahr()
+    base = "https://api.openligadb.de/getmatchdata"
+    return [
+        (f"{base}/bl1/{s}", "Bundesliga"),
+        (f"{base}/ucl/{s}", "Champions League"),
+        (f"{base}/ucl{s}/{s}", "Champions League"),
+        (f"{base}/dfb/{s}", "DFB-Pokal"),
+    ]
+
+
 def get_next_match_blurb():
     """Wenn ein Bayern-Spiel in den nächsten 7 Tagen ist: Ticker-Text bauen.
     Fragt mehrere Wettbewerbe ab (Bundesliga, CL, DFB-Pokal) damit auch
     CL-Halbfinale & Co. erkannt werden, nicht nur Liga-Spiele.
     """
-    competitions = [
-        ("https://api.openligadb.de/getmatchdata/bl1/2025",     "Bundesliga"),
-        ("https://api.openligadb.de/getmatchdata/ucl2025/2025", "Champions League"),
-        ("https://api.openligadb.de/getmatchdata/ucl24/2025",   "Champions League"),
-        ("https://api.openligadb.de/getmatchdata/dfb24/2025",   "DFB-Pokal"),
-    ]
+    competitions = wettbewerbe()
     all_matches = []
     for url, comp_label in competitions:
         data = fetch_json(url)
@@ -124,7 +141,7 @@ def main():
 
     if len(items) < 6:
         items.extend([
-            "FC Bayern München · Saison 2025/26",
+            f"FC Bayern München · Saison {saison_startjahr()}/{(saison_startjahr() + 1) % 100:02d}",
             "Workuvision · Taktik · Reaktionen · Transfer-News",
         ])
 

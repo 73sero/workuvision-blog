@@ -10,19 +10,57 @@
 // "ok" meldet, ohne tatsächlich zu versenden.
 //
 // Benötigte Environment-Variablen (Netlify → Environment variables):
-//   BREVO_API_KEY       – API-Schlüssel aus Brevo
-//   NEWSLETTER_SECRET   – Zufalls-Secret zum Signieren der Tokens
+//   BREVO_API_KEY            – API-Schlüssel aus Brevo
+//   NEWSLETTER_SECRET        – Zufalls-Secret zum Signieren der Tokens
+//   NEWSLETTER_SENDER_EMAIL  – Absenderadresse (in Brevo bestätigt). Pflicht:
+//                              ohne sie wird nichts versendet.
 // Optional:
-//   NEWSLETTER_SENDER_EMAIL / NEWSLETTER_SENDER_NAME – Absender (Default: Outlook/Workuvision)
+//   NEWSLETTER_SENDER_NAME   – Absendername (Standard: Workuvision)
+//   NEWSLETTER_REPLYTO       – Antwortadresse (Standard: Kontaktadresse der Seite)
 
 const crypto = require("crypto");
 
 const SITE = "https://workuvision.de";
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 3; // 3 Tage gültig
+const MAX_BODY_BYTES = 1024; // eine Anmeldung ist wenige hundert Bytes groß
+// Bewusst strenger als die Browser-Prüfung: genau eine Adresse, keine
+// Leerzeichen, Trenn- oder Sonderzeichen, mit denen sich mehrere Empfänger
+// oder Kopfzeilen einschleusen ließen.
+const EMAIL_RE = /^[a-z0-9._%+-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}$/;
+
+// Erlaubte Herkunft der Anfrage: die Seite selbst und die Vorschau-Adressen
+// dieses Netlify-Projekts. Die Vorschauen stehen als festes Muster hier, weil
+// URL/DEPLOY_URL/DEPLOY_PRIME_URL die Funktion zur Laufzeit nicht zuverlässig
+// erreichen: Vorschau eines Pull Requests (deploy-preview-<Nr>--…) und die
+// Adresse eines einzelnen Deploys (<24 Hex-Zeichen>--…).
+const VORSCHAU_RE = /^https:\/\/(?:deploy-preview-[0-9]{1,6}|[0-9a-f]{24})--workuvision\.netlify\.app$/;
+function allowedOrigin(origin) {
+  const herkunft = String(origin).replace(/\/+$/, "");
+  const allowed = [SITE, process.env.URL, process.env.DEPLOY_URL, process.env.DEPLOY_PRIME_URL]
+    .filter(Boolean)
+    .map((u) => u.replace(/\/+$/, ""));
+  return allowed.includes(herkunft) || VORSCHAU_RE.test(herkunft);
+}
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return resp(405, { error: "Method not allowed" });
+  }
+
+  // Einfache Bremse gegen Massenanmeldungen von fremden Seiten und Skripten:
+  // Browser schicken bei POST immer einen Origin-Header. Fehlt er oder passt
+  // er nicht zur Seite, wird abgelehnt. (Kein Ersatz für ein Rate-Limit, aber ohne neuen Dienst.)
+  const headers = event.headers || {};
+  const origin = headers.origin || headers.Origin;
+  if (!origin || !allowedOrigin(origin)) {
+    return resp(403, { error: "Anfrage nicht erlaubt." });
+  }
+  const contentType = String(headers["content-type"] || headers["Content-Type"] || "");
+  if (!/^application\/json\b/i.test(contentType)) {
+    return resp(415, { error: "Ungültige Anfrage." });
+  }
+  if (Buffer.byteLength(event.body || "", "utf8") > MAX_BODY_BYTES) {
+    return resp(413, { error: "Ungültige Anfrage." });
   }
 
   let data;
@@ -31,14 +69,21 @@ exports.handler = async (event) => {
   } catch {
     return resp(400, { error: "Ungültige Anfrage." });
   }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return resp(400, { error: "Ungültige Anfrage." });
+  }
 
   // Honeypot: von Bots ausgefülltes Feld → wir tun so, als sei alles ok.
   if (data.company) {
     return resp(200, { ok: true });
   }
 
-  const email = String(data.email || "").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  // Pflichtfelder: Adresse als Text und die angehakte Einwilligung.
+  if (typeof data.email !== "string" || data.consent !== true) {
+    return resp(400, { error: "Bitte E-Mail-Adresse angeben und die Einwilligung bestätigen." });
+  }
+  const email = data.email.trim().toLowerCase();
+  if (email.length > 254 || email.includes("..") || !EMAIL_RE.test(email)) {
     return resp(400, { error: "Bitte eine gültige E-Mail-Adresse angeben." });
   }
 
@@ -49,7 +94,12 @@ exports.handler = async (event) => {
     return resp(500, { error: "Newsletter ist noch nicht konfiguriert." });
   }
 
-  const senderEmail = process.env.NEWSLETTER_SENDER_EMAIL || "serdar.saglam@outlook.de";
+  // Kein Ersatzwert im Quelltext: Ohne gesetzten Absender wird nicht versendet.
+  const senderEmail = String(process.env.NEWSLETTER_SENDER_EMAIL || "").trim();
+  if (!senderEmail) {
+    console.error("Konfiguration unvollständig (NEWSLETTER_SENDER_EMAIL fehlt).");
+    return resp(500, { error: "Newsletter ist noch nicht konfiguriert." });
+  }
   const senderName = process.env.NEWSLETTER_SENDER_NAME || "Workuvision";
   // Absenderdomain hat kein Postfach → Antworten an die Kontaktadresse leiten.
   const replyToEmail = process.env.NEWSLETTER_REPLYTO || "workuvision@gmx.de";
@@ -95,12 +145,11 @@ function makeToken(email, secret) {
 }
 
 function confirmEmailHtml(url) {
-  // Schrift-Stacks spiegeln die Website: Oswald (Headlines), Outfit (Text),
-  // JetBrains Mono (Mikro-Labels). Web-Fonts werden per @import progressiv
-  // nachgeladen (Apple/iOS Mail); überall sonst greifen die Fallbacks.
-  const HEAD = "'Oswald','Arial Narrow',Impact,sans-serif";
-  const BODY = "'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
-  const MONO = "'JetBrains Mono','Courier New',Consolas,monospace";
+  // Nur Systemschriften: Die Mail lädt nichts nach (früher zog ein @import
+  // Oswald/Outfit/JetBrains Mono von Google Fonts, sobald jemand die Mail öffnete).
+  const HEAD = "'Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif";
+  const BODY = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+  const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace";
   return `<!DOCTYPE html>
 <html lang="de" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -109,7 +158,6 @@ function confirmEmailHtml(url) {
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>Newsletter bestätigen</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Outfit:wght@300;400;600&family=JetBrains+Mono:wght@500;700&display=swap');
 body{margin:0;padding:0;background:#060A10;}
 a{text-decoration:none;}
 </style>

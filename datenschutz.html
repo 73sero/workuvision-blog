@@ -12,41 +12,11 @@
   <meta name="theme-color" content="#DC052D">
   <link rel="preload" href="/fonts/Oswald-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/Outfit-400.woff2" as="font" type="font/woff2" crossorigin>
-  <style>
-    @font-face{font-family:'Oswald';src:url('/fonts/Oswald-600.woff2') format('woff2');font-weight:600;font-display:swap}
-    @font-face{font-family:'Oswald';src:url('/fonts/Oswald-700.woff2') format('woff2');font-weight:700;font-display:swap}
-    @font-face{font-family:'Outfit';src:url('/fonts/Outfit-300.woff2') format('woff2');font-weight:300;font-display:swap}
-    @font-face{font-family:'Outfit';src:url('/fonts/Outfit-400.woff2') format('woff2');font-weight:400;font-display:swap}
-    @font-face{font-family:'Outfit';src:url('/fonts/Outfit-600.woff2') format('woff2');font-weight:600;font-display:swap}
-    @font-face{font-family:'JetBrains Mono';src:url('/fonts/JetBrainsMono-700.woff2') format('woff2');font-weight:700;font-display:swap}
-    :root{--red:#DC052D;--dark:#060A10;--navy:#0B1622;--white:#F2F2F2;--gray:#9BAEC1;--gb:rgba(255,255,255,0.06);--fh:'Oswald',Impact,sans-serif;--fm:'JetBrains Mono','SF Mono',Consolas,monospace;--fb:'Outfit','Inter',system-ui,-apple-system,sans-serif;--mw:820px}
-    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{font-family:var(--fb);background:var(--dark);color:var(--white);line-height:1.7;-webkit-font-smoothing:antialiased}
-    a{color:inherit;text-decoration:none}
-    code{font-family:var(--fm);font-size:.85em;background:rgba(255,255,255,.06);padding:.1em .35em;border-radius:3px}
-    .topbar{position:sticky;top:0;z-index:100;background:rgba(6,10,16,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--gb)}
-    .topbar-in{max-width:var(--mw);margin:0 auto;padding:1.1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
-    .brand{font-family:var(--fh);font-size:1.2rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--white)}
-    .brand span{color:var(--red)}
-    .home{font-family:var(--fm);font-size:.58rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gray);transition:color .3s}
-    .home:hover{color:var(--white)}
-    main{max-width:var(--mw);margin:0 auto;padding:3rem 1.5rem 4rem}
-    .back{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--fm);font-size:.58rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gray);margin-bottom:2rem;transition:color .3s}
-    .back:hover{color:var(--red)}
-    h1{font-family:var(--fh);font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:1px;line-height:1.1;text-transform:uppercase;margin-bottom:2rem}
-    h2{font-family:var(--fh);font-size:1.15rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:2rem 0 .6rem;color:var(--white)}
-    p{margin-bottom:1rem;color:#d6dde6}
-    a.lnk{color:var(--red)}
-    a.lnk:hover{text-decoration:underline}
-    strong{color:var(--white)}
-    .upd{font-family:var(--fm);font-size:.58rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray);margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--gb)}
-    footer{border-top:1px solid var(--gb);background:var(--navy)}
-    .ftr-in{max-width:var(--mw);margin:0 auto;padding:1.5rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;font-family:var(--fm);font-size:.55rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)}
-    .ftr-in a{transition:color .3s}
-    .ftr-in a:hover{color:var(--white)}
-    .ftr-links{display:flex;gap:1.2rem;flex-wrap:wrap}
-  </style>
+  <link rel="stylesheet" href="/css/recht.css">
+  <link rel="stylesheet" href="/css/einwilligung.css">
+  <script src="/js/einwilligung.config.js" defer></script>
+  <script src="/js/einwilligung.js" defer></script>
+  <script src="/js/einwilligung.seite.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -58,23 +28,25 @@
 
   <main>
     <a class="back" href="/">← Zurück zur Startseite</a>
-    <h1>Datenschutzerklärung</h1>
+    <h1>Datenschutz&shy;erklärung</h1>
 
     <h2>1. Verantwortlicher</h2>
     <p>Verantwortlich im Sinne der DSGVO ist:<br>Abdel Worku · Hansaallee 139a · 60320 Frankfurt am Main · Deutschland<br>E-Mail: <a class="lnk" href="mailto:workuvision@gmx.de">workuvision&#64;gmx.de</a></p>
 
     <h2>2. Allgemeines zur Datenverarbeitung</h2>
     <p>Wir verarbeiten personenbezogene Daten unserer Nutzer grundsätzlich nur, soweit dies zur Bereitstellung einer funktionsfähigen Website sowie unserer Inhalte und Leistungen erforderlich ist. Rechtsgrundlagen sind insbesondere Art. 6 Abs. 1 lit. a DSGVO (Einwilligung), Art. 6 Abs. 1 lit. b DSGVO (Vertrag/vorvertragliche Maßnahmen) und Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse).</p>
+    <p>Für die Besucherstatistik verwenden wir Google Analytics 4, <strong>jedoch nur, wenn Sie zuvor eingewilligt haben</strong> (siehe Ziff. 8 und 9). Ohne Ihre Einwilligung wird auf den öffentlichen Seiten kein Skript von Google geladen, keine Verbindung zu Google aufgebaut und kein Cookie gesetzt.</p>
+    <p>Informationen speichern wir auf den öffentlichen Seiten in Ihrer Endeinrichtung nur in zwei Fällen: Ihre Auswahl im Einwilligungsbanner, weil dies unbedingt erforderlich ist, um sie zu beachten (§ 25 Abs. 2 Nr. 2 TDDDG, siehe Ziff. 8), und die für Google Analytics 4 benötigten Informationen, wenn Sie eingewilligt haben (§ 25 Abs. 1 TDDDG, siehe Ziff. 9). Entsprechendes gilt für den Zugriff auf bereits dort gespeicherte Informationen.</p>
 
     <h2>3. Hosting (Netlify)</h2>
     <p>Diese Website wird bei Netlify, Inc. (44 Montgomery Street, Suite 300, San Francisco, California 94104, USA) gehostet. Beim Aufruf werden technisch erforderliche Daten verarbeitet: IP-Adresse, Datum und Uhrzeit der Anfrage, übertragene Datenmenge, Referrer, Browsertyp und Betriebssystem. Speicherdauer: maximal 30 Tage. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sichere und stabile Bereitstellung der Website). Mit Netlify besteht ein Auftragsverarbeitungsvertrag (DPA) inkl. EU-Standardvertragsklauseln.</p>
 
     <h2>4. Schriftarten</h2>
-    <p>Diese Website nutzt Schriftarten, die lokal vom Webserver geladen werden. Es findet <strong>keine Verbindung zu Google-Servern</strong> statt; Ihre IP-Adresse wird nicht an Google übertragen.</p>
+    <p>Diese Website nutzt Schriftarten, die lokal vom Webserver geladen werden. Für die Schriftarten wird <strong>keine Verbindung zu Google-Servern</strong> aufgebaut und Ihre IP-Adresse nicht an Google übertragen.</p>
 
     <h2>5. Newsletter (Brevo, Double-Opt-In)</h2>
     <p>Für Versand und Verwaltung unseres Newsletters nutzen wir den Dienst <strong>Brevo</strong> (Anbieter: Brevo SAS, 7 rue de Madrid, 75008 Paris, Frankreich). Mit Brevo besteht ein Auftragsverarbeitungsvertrag (AVV) nach Art. 28 DSGVO; die Datenverarbeitung erfolgt innerhalb der EU.</p>
-    <p>Die Anmeldung erfolgt im <strong>Double-Opt-In-Verfahren</strong>: Nachdem Sie Ihre E-Mail-Adresse im Anmeldeformular eingetragen haben, senden wir Ihnen über Brevo eine Bestätigungsmail mit einem Aktivierungslink. Erst nach Klick auf diesen Link wird Ihre Adresse in den Verteiler aufgenommen. Klicken Sie nicht, erhalten Sie keine Newsletter und Ihre Adresse wird nach kurzer Zeit verworfen. Zum Nachweis der Einwilligung protokollieren wir den Anmelde- und den Bestätigungszeitpunkt sowie die dabei verwendete IP-Adresse.</p>
+    <p>Die Anmeldung erfolgt im <strong>Double-Opt-In-Verfahren</strong>: Nachdem Sie Ihre E-Mail-Adresse im Anmeldeformular eingetragen haben, senden wir Ihnen über Brevo eine Bestätigungsmail mit einem Aktivierungslink. Erst nach Klick auf diesen Link wird Ihre Adresse in den Verteiler aufgenommen. Klicken Sie nicht, wird Ihre Adresse nicht in den Verteiler aufgenommen und Sie erhalten keine Newsletter; der Aktivierungslink verliert nach drei Tagen seine Gültigkeit. Zum Nachweis der Einwilligung speichern wir bei Brevo den Zeitpunkt der Bestätigung.</p>
     <p>Verarbeitet wird Ihre E-Mail-Adresse zum Zweck des Versands der Bayern-Updates. Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO. Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen — über den Abmeldelink am Ende jeder Newsletter-Mail oder formlos per E-Mail an <a class="lnk" href="mailto:workuvision@gmx.de">workuvision&#64;gmx.de</a>. Nach Widerruf bzw. Abmeldung löschen wir Ihre Adresse aus dem Verteiler. Die technische Übermittlung des Formulars läuft über eine Serverless-Funktion bei unserem Hoster Netlify (siehe Ziff. 3).</p>
 
     <h2>6. Live-Daten (OpenLigaDB)</h2>
@@ -83,30 +55,52 @@
     <h2>7. Server-Log-Dateien</h2>
     <p>Der Hosting-Anbieter erfasst automatisch Daten in sog. Server-Log-Dateien: Browsertyp, Betriebssystem, Referrer-URL, Hostname des zugreifenden Rechners, Uhrzeit der Serveranfrage, IP-Adresse. Eine Zusammenführung mit anderen Datenquellen erfolgt nicht. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Diese Daten werden für maximal 30 Tage gespeichert.</p>
 
-    <h2>8. Cookies</h2>
-    <p>Diese Website verwendet derzeit <strong>keine Cookies</strong> und keine Analyse- oder Tracking-Tools. Sollte sich daran etwas ändern, wird vorab ein Consent-Banner mit Auswahlmöglichkeit eingeblendet.</p>
+    <h2 id="einwilligung">8. Einwilligungsverwaltung</h2>
+    <p>Beim ersten Besuch fragen wir Sie in einem Banner, ob Sie in die Besucherstatistik (Kategorie „Statistik“) einwilligen. Das Banner ist Teil unserer Website; ein externer Anbieter ist daran nicht beteiligt. Die Einwilligung ist freiwillig; ohne sie können Sie die Website uneingeschränkt nutzen.</p>
+    <p><strong>Verarbeitete Daten:</strong> Ihre Auswahl wird ausschließlich in Ihrem Browser gespeichert, und zwar im lokalen Speicher (localStorage) unter dem Eintrag „einwilligung“. Er enthält die gewählten Kategorien, den Zeitpunkt Ihrer Auswahl und die Version des Bannertextes. Eine Kennung, mit der wir Sie wiedererkennen könnten, enthält er nicht. Der Eintrag wird weder an uns noch an Dritte übertragen.</p>
+    <p><strong>Zweck:</strong> Wir beachten damit Ihre Auswahl auf allen Seiten dieser Website und müssen Sie nicht bei jedem Seitenaufruf erneut fragen.</p>
+    <p><strong>Rechtsgrundlage:</strong> Die Speicherung in Ihrem Browser und das Auslesen sind nach § 25 Abs. 2 Nr. 2 TDDDG ohne Einwilligung zulässig, weil sie unbedingt erforderlich sind, um Ihre Auswahl umzusetzen. Soweit dabei personenbezogene Daten verarbeitet werden, ist Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse liegt darin, Ihre Entscheidung zuverlässig zu beachten.</p>
+    <p><strong>Gültigkeit:</strong> Haben Sie zugestimmt, gilt Ihre Auswahl 12 Monate, haben Sie abgelehnt, 6 Monate. Danach berücksichtigen wir den Eintrag nicht mehr und fragen Sie beim nächsten Besuch erneut. Dasselbe gilt, wenn sich der Inhalt der Einwilligung ändert oder Sie den Speicher Ihres Browsers leeren. Manche Browser löschen solche Einträge von sich aus früher. Läuft Ihre Auswahl ab, fehlt der Eintrag oder ändert sich der Inhalt der Einwilligung, löschen wir beim nächsten Besuch außerdem die Cookies, die Google Analytics auf unserer Domain gesetzt hat, bevor wir erneut fragen.</p>
+    <p><strong>Widerruf:</strong> Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen oder Ihre Auswahl ändern. Klicken Sie dazu auf den Link „Cookie-Einstellungen“ in der Fußzeile jeder Seite. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt unberührt.</p>
 
-    <h2>9. Google Search Console</h2>
+    <h2>9. Google Analytics 4</h2>
+    <p>Wenn Sie in die Kategorie „Statistik“ eingewilligt haben, verwenden wir auf dieser Website Google Analytics 4, einen Dienst zur Auswertung der Websitenutzung. Anbieter ist:<br>Google Ireland Limited · Gordon House, Barrow Street · Dublin 4 · Irland</p>
+    <p>Ohne Ihre Einwilligung wird Google Analytics nicht geladen, und es werden keine Daten an Google übertragen.</p>
+    <p><strong>Verarbeitete Daten:</strong> Mit Ihrer Einwilligung werden insbesondere erfasst:</p>
+    <p>• die aufgerufenen Seiten, Zeitpunkt und Dauer des Besuchs sowie die zuvor besuchte Seite (Referrer-URL)<br>• Klicks auf E-Mail-Adressen; die Adresse selbst übertragen wir dabei nicht<br>• Angaben zu Gerät und Browser, etwa Gerätetyp, Betriebssystem, Browser, Bildschirmauflösung und Sprache<br>• der ungefähre Standort, etwa Land, Region und Stadt<br>• eine zufällig erzeugte Kennung, die in einem Cookie gespeichert wird und Ihren Browser bei weiteren Besuchen wiedererkennt</p>
+    <p><strong>IP-Adresse:</strong> Beim Laden des Skripts und beim Senden der Daten wird Ihre IP-Adresse technisch bedingt an Google übertragen. Nach Angaben von Google leitet Google Analytics daraus bei Nutzern in der Europäischen Union nur den ungefähren Standort ab und verwirft die IP-Adresse anschließend; sie wird in Google Analytics weder protokolliert noch gespeichert.</p>
+    <p><strong>Nicht genutzte Funktionen:</strong> Google-Signale, die Zuordnung zu einer Nutzerkennung (User-ID) und erweiterte Conversions verwenden wir nicht.</p>
+    <p><strong>Zweck:</strong> Wir möchten verstehen, wie viele Menschen unsere Website besuchen, welche Inhalte sie nutzen und ob sie darüber Kontakt zu uns aufnehmen, um die Website zu verbessern.</p>
+    <p><strong>Rechtsgrundlage:</strong> Ihre Einwilligung, für das Speichern und Auslesen von Informationen in Ihrer Endeinrichtung nach § 25 Abs. 1 TDDDG und für die weitere Verarbeitung nach Art. 6 Abs. 1 lit. a DSGVO.</p>
+    <p><strong>Cookies:</strong> Google Analytics setzt auf unserer Domain diese Cookies:</p>
+    <p>• „_ga“: unterscheidet Besucher voneinander, Laufzeit bis zu 12 Monate ab Ihrem letzten Besuch<br>• „_ga_&lt;ID&gt;“ (mit der Kennung unseres Analytics-Kontos): speichert den Stand der Sitzung, Laufzeit bis zu 12 Monate ab Ihrem letzten Besuch</p>
+    <p><strong>Speicherdauer:</strong> Die auf einzelne Besucher und Ereignisse bezogenen Daten werden bei Google nach 2 Monaten automatisch gelöscht. Zusammengefasste Statistiken können länger verfügbar bleiben.</p>
+    <p><strong>Auftragsverarbeitung:</strong> Google verarbeitet die Daten in unserem Auftrag auf Grundlage eines Vertrags nach Art. 28 DSGVO. Das Analytics-Konto verwaltet der Dienstleister, der unsere Website betreut; auch er handelt in unserem Auftrag und nach unserer Weisung.</p>
+    <p><strong>Übermittlung in die USA:</strong> Google kann die Daten auch in den Vereinigten Staaten von Amerika verarbeiten, insbesondere durch die Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA. Die Google LLC ist nach eigenen Angaben nach dem EU-U.S. Data Privacy Framework zertifiziert. Für zertifizierte Unternehmen besteht ein Angemessenheitsbeschluss der Europäischen Kommission nach Art. 45 DSGVO (Durchführungsbeschluss (EU) 2023/1795 vom 10. Juli 2023). Für den Fall, dass diese Grundlage entfällt, sehen die Vertragsbedingungen von Google die Standardvertragsklauseln der Europäischen Kommission nach Art. 46 Abs. 2 lit. c DSGVO vor.</p>
+    <p><strong>Widerruf:</strong> Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft über den Link „Cookie-Einstellungen“ in der Fußzeile widerrufen. Wir löschen dann die Cookies, die Google Analytics auf unserer Domain gesetzt hat, und laden Google Analytics nicht mehr. Bereits an Google übertragene Daten werden nach Ablauf der genannten Speicherdauer gelöscht.</p>
+    <p>Weitere Informationen finden Sie in der Datenschutzerklärung von Google unter <a class="lnk" href="https://policies.google.com/privacy?hl=de">policies.google.com/privacy</a>.</p>
+
+    <h2>10. Google Search Console</h2>
     <p>Zur Indexierungs-Verifikation für Google Search Console ist ein Meta-Verification-Tag im Quellcode hinterlegt. Diese Verifikation allein setzt keine Cookies und überträgt keine personenbezogenen Daten an Google.</p>
 
-    <h2>10. Externe Inhalte und Links</h2>
-    <p>Wir verlinken auf externe Plattformen (TikTok, Instagram, YouTube, Linktree). Beim Klick auf diese Links werden Sie auf die jeweilige Plattform weitergeleitet, wo deren Datenschutzbestimmungen gelten. Es findet keine automatische Datenübertragung an diese Anbieter beim bloßen Aufruf unserer Seite statt (keine eingebetteten Inhalte, sondern nur Links).</p>
+    <h2>11. Externe Inhalte und Links</h2>
+    <p>Wir verlinken auf externe Plattformen (TikTok, Instagram, YouTube, Linktree). Beim Klick auf diese Links werden Sie auf die jeweilige Plattform weitergeleitet, wo deren Datenschutzbestimmungen gelten. Allein durch diese Links werden beim bloßen Aufruf unserer Seite keine Daten an diese Anbieter übertragen (keine eingebetteten Inhalte, sondern nur Links).</p>
 
-    <h2>11. Content-Management (Decap CMS)</h2>
+    <h2>12. Content-Management (Decap CMS)</h2>
     <p>Der Adminbereich dieser Website (<code>/admin/</code>) dient ausschließlich autorisierten Redakteuren zur Pflege der Inhalte und ist durch Netlify Identity geschützt. Suchmaschinen werden über die Datei <code>robots.txt</code> sowie das Meta-Tag <code>noindex</code> ausgeschlossen. Beim Aufruf der Admin-Seite werden Skripte von <code>identity.netlify.com</code> (Netlify, Inc., USA) sowie das Decap-CMS-Skript vom Content-Delivery-Netzwerk <code>unpkg.com</code> (Cloudflare/npm, USA) nachgeladen; dabei wird Ihre IP-Adresse an diese Anbieter übermittelt. Dies betrifft ausschließlich den nicht-öffentlichen Adminbereich, nicht die normalen Inhaltsseiten. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (sichere Bereitstellung des Redaktionssystems).</p>
 
-    <h2>12. Ihre Rechte</h2>
+    <h2>13. Ihre Rechte</h2>
     <p>Sie haben jederzeit folgende Rechte gegenüber uns:</p>
     <p>• <strong>Auskunft</strong> über Ihre verarbeiteten Daten (Art. 15 DSGVO)<br>• <strong>Berichtigung</strong> unrichtiger Daten (Art. 16 DSGVO)<br>• <strong>Löschung</strong> Ihrer Daten (Art. 17 DSGVO)<br>• <strong>Einschränkung</strong> der Verarbeitung (Art. 18 DSGVO)<br>• <strong>Datenübertragbarkeit</strong> (Art. 20 DSGVO)<br>• <strong>Widerspruch</strong> gegen die Verarbeitung (Art. 21 DSGVO)<br>• <strong>Widerruf</strong> einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)</p>
     <p>Zur Ausübung schreiben Sie uns formlos an <a class="lnk" href="mailto:workuvision@gmx.de">workuvision&#64;gmx.de</a>.</p>
 
-    <h2>13. Beschwerderecht</h2>
+    <h2>14. Beschwerderecht</h2>
     <p>Sie haben das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren. Zuständig für uns:<br>Der Hessische Beauftragte für Datenschutz und Informationsfreiheit (HBDI)<br>Postfach 3163 · 65021 Wiesbaden<br><a class="lnk" href="mailto:poststelle@datenschutz.hessen.de">poststelle&#64;datenschutz.hessen.de</a></p>
 
-    <h2>14. Aktualität dieser Erklärung</h2>
+    <h2>15. Aktualität dieser Erklärung</h2>
     <p>Wir behalten uns vor, die Datenschutzerklärung anzupassen, damit sie stets den aktuellen rechtlichen Anforderungen entspricht.</p>
 
-    <p class="upd">Stand: Juni 2026</p>
+    <p class="upd">Stand: Dezember 2026</p>
   </main>
 
   <footer>
@@ -115,6 +109,7 @@
       <div class="ftr-links">
         <a href="/impressum.html">Impressum</a>
         <a href="/datenschutz.html">Datenschutz</a>
+        <a href="/datenschutz.html#einwilligung" data-einwilligung-oeffnen>Cookie-Einstellungen</a>
         <a href="mailto:workuvision@gmx.de">Kontakt</a>
       </div>
     </div>
