@@ -1,4 +1,4 @@
-# Workuvision — Übergabe (Stand 26.12.2026)
+# Workuvision — Übergabe (Stand 27.12.2026)
 
 FC-Bayern-Fanblog von Abdel Worku, live unter https://workuvision.de. Fremdprojekt (Kunde), gebaut und betreut von Serdar.
 Diese Datei liegt im ÖFFENTLICHEN Repo: keine Zugangsdaten, keine privaten Adressen, keine internen Rechtsvermerke hineinschreiben.
@@ -37,13 +37,13 @@ python3 tools/serve.py     # http://127.0.0.1:8760 mit Headern und Weiterleitung
 - CSP-Regel: keine `style`-Attribute, keine `<style>`-Blöcke, keine Inline-Skripte, keine `onclick`-Handler, nichts von
   fremden Hosts (Ausnahmen: OpenLigaDB und, nur nach Zustimmung, Google Analytics). Gilt auch für alles, was `scripts/generate_seo_pages.py` erzeugt. `el.style.x = …` im JS ist erlaubt.
 
-## Statistik und Einwilligung (Zweig `statistik`)
+## Statistik und Einwilligung (live)
 
-Stand 26.12.2026: fertig gebaut, **nicht** gemergt, nicht gepusht, nicht veröffentlicht. Baut auf `sofortkorrektur` auf.
+**Live seit 27.12.2026** zusammen mit der Sofortkorrektur (Pull Request 1 nach `main`), mit echter Mess-ID.
 
-> **Erst mergen, wenn in `js/einwilligung.config.js` die echte Mess-ID steht.** Solange dort die Musterkennung steht,
-> bricht `tools/build.py` ab. Netlify baut bei jedem Push auf `main`, also auch nach jedem Lauf des Bots: Nach einem zu
-> frühen Merge scheitert jeder dieser Bauten, und die Live-Seite bleibt auf dem alten Stand stehen.
+> **In `js/einwilligung.config.js` muss die echte Mess-ID stehen bleiben.** Stünde dort die Musterkennung,
+> bricht `tools/build.py` ab. Netlify baut bei jedem Push auf `main`, also auch nach jedem Lauf des Bots: Dann
+> scheitert jeder dieser Bauten, und die Live-Seite bleibt auf dem alten Stand stehen.
 > Der Workflow des Bots merkt davon nichts und committet weiter: Ein grüner Lauf bei GitHub heißt nicht, dass die Seite
 > aktualisiert wurde. Das zeigt nur Netlify (Deploys).
 
@@ -71,11 +71,11 @@ Eingebaut:
 `python3 ~/Developer/_gemeinsam/einwilligung/verteile.py workuvision`. Einen Zähler `?v=` gibt es hier nicht, weil Stile
 und Skripte bei jedem Aufruf neu geprüft werden (`netlify.toml`, Caching).
 
-Prüfen, solange die Musterkennung eingetragen ist:
+Prüfen (der Schalter `WORKUVISION_LOKAL=1` ist nur nötig, wenn die Musterkennung eingetragen ist):
 
 ```sh
 WORKUVISION_LOKAL=1 python3 tools/build.py   # Schalter nur für den eigenen Rechner, nie bei Netlify setzen
-python3 tools/pruefe.py                      # genau ein Fehler: Musterkennung
+python3 tools/pruefe.py                      # „ALLES IN ORDNUNG“; mit Musterkennung genau ein Fehler
 python3 tools/serve_test.py                  # Selbsttest des lokalen Servers
 node tools/browsertest.mjs                   # Banner und CSP im Browser, Fotos in tools/mockup/einwilligung/
 ```
@@ -83,8 +83,7 @@ node tools/browsertest.mjs                   # Banner und CSP im Browser, Fotos 
 Der Browsertest braucht Playwright aus `~/Developer/_gemeinsam/einwilligung`. `tools/pruefe.py` prüft auch, ob ein
 frischer Lauf von `scripts/generate_seo_pages.py` und `tools/build.py` genau die vorhandenen Dateien ergibt.
 
-Vor dem Merge fehlen die echte Mess-ID und die Freigaben. Dafür gibt es eine Checkliste; sie liegt nicht in diesem
-öffentlichen Repo, sondern bei Serdar.
+Die Checkliste zu Google Analytics liegt nicht in diesem öffentlichen Repo, sondern beim Betreuer.
 
 Bekannte Grenzen: Auf sehr kleinen Handys (320 px breit) nimmt der Banner etwa die halbe Höhe ein, bis gewählt ist.
 Geprüft nur in Chromium.
@@ -117,12 +116,15 @@ Technik, keine Änderung an Gestaltung und Artikeltexten.
 
 Weitere offene Punkte führt der Betreuer außerhalb dieses Repos.
 
-Vor dem Merge:
+Erledigt am 27.12.2026:
 
-1. **Prüfen, dass `NEWSLETTER_SENDER_EMAIL` in Netlify gesetzt ist** (Project configuration → Environment variables).
-   Ohne die Variable lehnt die Anmeldung mit Fehler ab.
+1. `NEWSLETTER_SENDER_EMAIL` ist in Netlify gesetzt (Project configuration → Environment variables).
+   Ohne die Variable lehnt die Anmeldung mit Fehler ab. Die Anmeldung nimmt nur Anfragen mit passender Herkunft an
+   (die Seite selbst und die Vorschau-Adressen dieses Netlify-Projekts); Anfragen ohne Herkunftsangabe werden abgelehnt.
+   Eine echte Anmeldung ist live noch nicht getestet.
 
-Nach dem ersten Deploy im Browser prüfen (hier nur lokal ohne Browser geprüft):
+Nach dem ersten Deploy im Browser prüfen (am 27.12.2026 live geprüft: `/archiv` leitet um, Startseite ohne
+Konsolenfehler, Banner und Google Analytics; der Rest ist offen):
 
 2. `/admin/`: Anmeldung, Liste, Speichern. Die Admin-CSP ist nach Dokumentation geschrieben, nicht erprobt; fehlt ein Host,
    steht er in der Konsole und gehört in `netlify.toml` (Regel `/admin/*`).
