@@ -3,7 +3,7 @@
 // Mit der Musterkennung bricht tools/build.py ab: So darf die Seite nicht veröffentlicht werden.
 window.EINWILLIGUNG = {
   version: 1,                       // Textversion; Erhöhen fragt alle neu
-  ga4: 'G-MUSTER0000',              // Mess-ID von Google Analytics 4
+  ga4: 'G-L6T1JT404E',              // Mess-ID von Google Analytics 4
   ads: '',                          // bleibt leer: Diese Seite wirbt nicht, die Kategorie Marketing entfällt
   conversions: { anfrage: '', telefon: '' },
   danke: {},                        // kein Formular mit Danke-Seite; newsletter-bestaetigt.html zählt als Seitenaufruf
