@@ -29,12 +29,17 @@ const MAX_BODY_BYTES = 1024; // eine Anmeldung ist wenige hundert Bytes groß
 const EMAIL_RE = /^[a-z0-9._%+-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}$/;
 
 // Erlaubte Herkunft der Anfrage: die Seite selbst und die Vorschau-Adressen
-// dieses Netlify-Projekts (Netlify setzt URL/DEPLOY_URL/DEPLOY_PRIME_URL).
+// dieses Netlify-Projekts. Die Vorschauen stehen als festes Muster hier, weil
+// URL/DEPLOY_URL/DEPLOY_PRIME_URL die Funktion zur Laufzeit nicht zuverlässig
+// erreichen: Vorschau eines Pull Requests (deploy-preview-<Nr>--…) und die
+// Adresse eines einzelnen Deploys (<24 Hex-Zeichen>--…).
+const VORSCHAU_RE = /^https:\/\/(?:deploy-preview-[0-9]{1,6}|[0-9a-f]{24})--workuvision\.netlify\.app$/;
 function allowedOrigin(origin) {
+  const herkunft = String(origin).replace(/\/+$/, "");
   const allowed = [SITE, process.env.URL, process.env.DEPLOY_URL, process.env.DEPLOY_PRIME_URL]
     .filter(Boolean)
     .map((u) => u.replace(/\/+$/, ""));
-  return allowed.includes(String(origin).replace(/\/+$/, ""));
+  return allowed.includes(herkunft) || VORSCHAU_RE.test(herkunft);
 }
 
 exports.handler = async (event) => {
