@@ -43,11 +43,11 @@ exports.handler = async (event) => {
   }
 
   // Einfache Bremse gegen Massenanmeldungen von fremden Seiten und Skripten:
-  // Browser schicken bei POST immer einen Origin-Header. Passt er nicht zur
-  // Seite, wird abgelehnt. (Kein Ersatz für ein Rate-Limit, aber ohne neuen Dienst.)
+  // Browser schicken bei POST immer einen Origin-Header. Fehlt er oder passt
+  // er nicht zur Seite, wird abgelehnt. (Kein Ersatz für ein Rate-Limit, aber ohne neuen Dienst.)
   const headers = event.headers || {};
   const origin = headers.origin || headers.Origin;
-  if (origin && !allowedOrigin(origin)) {
+  if (!origin || !allowedOrigin(origin)) {
     return resp(403, { error: "Anfrage nicht erlaubt." });
   }
   const contentType = String(headers["content-type"] || headers["Content-Type"] || "");
